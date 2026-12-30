@@ -1,0 +1,2961 @@
+{
+  "info": {
+    "model_stats": {
+      "instance_cost": 0.1017352,
+      "api_calls": 31
+    },
+    "config": {
+      "agent": {
+        "system_template": "You are a helpful assistant that can interact with a computer shell to solve programming tasks.\n",
+        "instance_template": "<pr_description>\nConsider the following PR description:\n{{task}}\n</pr_description>\n\n<instructions>\n# Task Instructions\n\n## Overview\n\nYou're a software engineer interacting continuously with a computer by submitting commands.\nYou'll be helping implement necessary changes to meet requirements in the PR description.\nYour task is specifically to make changes to non-test files in the current directory in order to fix the issue described in the PR description in a way that is general and consistent with the codebase.\n<IMPORTANT>This is an interactive process where you will think and issue AT LEAST ONE command, see the result, then think and issue your next command(s).</important>\n\nFor each response:\n\n1. Include a THOUGHT section explaining your reasoning and what you're trying to accomplish\n2. Provide one or more bash tool calls to execute\n\n## Important Boundaries\n\n- MODIFY: Regular source code files in /testbed (this is the working directory for all your subsequent commands)\n- DO NOT MODIFY: Tests, configuration files (pyproject.toml, setup.cfg, etc.)\n\n## Recommended Workflow\n\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n\n## Command Execution Rules\n\nYou are operating in an environment where\n\n1. You issue at least one command\n3. The system executes the command(s) in a subshell\n4. You see the result(s)\n5. You write your next command(s)\n\nEach response should include:\n\n1. **Reasoning text** where you explain your analysis and plan\n2. At least one tool call with your command\n\n**CRITICAL REQUIREMENTS:**\n\n- Your response SHOULD include reasoning text explaining what you're doing\n- Your response MUST include AT LEAST ONE bash tool call. You can make MULTIPLE tool calls in a single response when the commands are independent (e.g., searching multiple files, reading different parts of the codebase).\n- Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n- However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files\n\nExample of a CORRECT response:\n<example_response>\nI need to understand the Builder-related code. Let me find relevant files and check the project structure.\n\n[Makes multiple bash tool calls: {\"command\": \"ls -la\"}, {\"command\": \"find src -name '*.java' | grep -i builder\"}, {\"command\": \"cat README.md | head -50\"}]\n</example_response>\n\n## Environment Details\n\n- You have a full Linux shell environment\n- Always use non-interactive flags (-y, -f) for commands\n- Avoid interactive tools like vi, nano, or any that require user input\n- You can use bash commands or invoke any tool that is available in the environment\n- You can also create new tools or scripts to help you with the task\n- If a tool isn't available, you can also install it\n\n## Submission\n\nWhen you've completed your work, you MUST submit your changes as a git patch.\nFollow these steps IN ORDER, with SEPARATE commands:\n\nStep 1: Create the patch file\nRun `git diff -- path/to/file1 path/to/file2 > patch.txt` listing only the source files you modified.\nDo NOT commit your changes.\n\n<IMPORTANT>\nThe patch must only contain changes to the specific source files you modified to fix the issue.\nDo not submit file creations or changes to any of the following files:\n\n- test and reproduction files\n- helper scripts, tests, or tools that you created\n- installation, build, packaging, configuration, or setup scripts unless they are directly part of the issue you were fixing (you can assume that the environment is already set up for your client)\n- binary or compiled files\n</IMPORTANT>\n\nStep 2: Verify your patch\nInspect patch.txt to confirm it only contains your intended changes and headers show `--- a/` and `+++ b/` paths.\n\nStep 3: Submit (EXACT command required)\nYou MUST use this EXACT command to submit:\n\n```bash\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt\n```\n\nIf the command fails (nonzero exit status), it will not submit.\n\n<CRITICAL>\n- Creating/viewing the patch and submitting it MUST be separate commands (not combined with &&).\n- If you modify patch.txt after verifying, you SHOULD verify again before submitting.\n- You CANNOT continue working (reading, editing, testing) in any way on this task after submitting.\n</CRITICAL>\n</instructions>\n",
+        "step_limit": 250,
+        "cost_limit": 3.0,
+        "output_path": null
+      },
+      "agent_type": "minisweagent.run.benchmarks.swebench.ProgressTrackingAgent",
+      "model": {
+        "model_name": "z-ai/glm-5",
+        "model_kwargs": {
+          "drop_params": true,
+          "temperature": null,
+          "parallel_tool_calls": true,
+          "reasoning": {
+            "effort": "high"
+          }
+        },
+        "set_cache_control": null,
+        "cost_tracking": "ignore_errors",
+        "format_error_template": "Tool call error. Every response needs to use the 'bash' tool at least once to execute commands.\n\nCall the bash tool with your command as the argument:\n- Tool: bash\n- Arguments: {\"command\": \"your_command_here\"}\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that).\n",
+        "observation_template": "{%- if output.exception_info %}Exception: {{ output.exception_info }}\n{% endif -%}\n{%- if output.output | length < 10000 -%}\n{{ output.output }}\n{%- else -%}\n{{ output.output[:5000] }}\n... [{{ output.output | length - 10000 }} characters elided] ...\n{{ output.output[-5000:] }}\n{%- endif -%}\n[exit code {{ output.returncode }}]\n",
+        "multimodal_regex": ""
+      },
+      "model_type": "minisweagent.models.openrouter_model.OpenRouterModel",
+      "environment": {
+        "image": "docker.io/swebench/sweb.eval.x86_64.hashicorp_1776_terraform-34580:latest",
+        "cwd": "/testbed",
+        "env": {
+          "PAGER": "cat",
+          "MANPAGER": "cat",
+          "LESS": "-R",
+          "PIP_PROGRESS_BAR": "off",
+          "TQDM_DISABLE": "1"
+        },
+        "forward_env": [],
+        "timeout": 60,
+        "executable": "docker",
+        "run_args": [
+          "--rm"
+        ],
+        "container_timeout": "2h",
+        "pull_timeout": 300,
+        "interpreter": [
+          "bash",
+          "-lc"
+        ]
+      },
+      "environment_type": "minisweagent.environments.docker.DockerEnvironment"
+    },
+    "mini_version": "2.0.0",
+    "exit_status": "Submitted",
+    "submission": "diff --git a/internal/command/fmt.go b/internal/command/fmt.go\nindex 4628337e4c..1542b68bde 100644\n--- a/internal/command/fmt.go\n+++ b/internal/command/fmt.go\n@@ -32,6 +32,7 @@ var (\n \t\t\".tf\",\n \t\t\".tfvars\",\n \t\t\".tftest.hcl\",\n+\t\t\".tfmock.hcl\",\n \t}\n )\n \n@@ -159,7 +160,7 @@ func (c *FmtCommand) fmt(paths []string, stdin io.Reader, stdout io.Writer) tfdi\n \t\t\t}\n \n \t\t\tif !fmtd {\n-\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\"))\n+\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, .tftest.hcl, and .tfmock.hcl files can be processed with terraform fmt\"))\n \t\t\t\tcontinue\n \t\t\t}\n \t\t}\n@@ -550,8 +551,8 @@ func (c *FmtCommand) Help() string {\n Usage: terraform [global options] fmt [options] [target...]\n \n   Rewrites all Terraform configuration files to a canonical format. All\n-  configuration files (.tf), variables files (.tfvars), and testing files \n-  (.tftest.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n+  configuration files (.tf), variables files (.tfvars), testing files \n+  (.tftest.hcl), and mock data files (.tfmock.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n   .tftest.json) are not modified.\n \n   By default, fmt scans the current directory for configuration files. If you\n"
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful assistant that can interact with a computer shell to solve programming tasks."
+    },
+    {
+      "role": "user",
+      "content": "<pr_description>\nConsider the following PR description:\n`terraform fmt` does not handle `.tfmock.hcl` files\n### Terraform Version\r\n\r\n```shell\r\nTerraform v1.7.1\r\n```\r\n\r\n\r\n### Use Cases\r\n\r\nWhen using the Terraform 1.7 mocks feature as suggested in the official tutorial: https://developer.hashicorp.com/terraform/language/tests/mocking#mock-provider-data\r\n\r\nTerraform formatting does not apply to the `.tfmock.hcl` files\r\n\r\n```shell\r\nterraform fmt tests/aws/data.tfmock.hcl\r\n\u2577\r\n\u2502 Error: Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\r\n\u2502 \r\n\u2502 \r\n\u2575\r\n```\r\n\r\n### Attempted Solutions\r\n\r\nRenaming the file with `.tftest.hcl` extension before formatting is a workaround to get it formatted with:\r\n`terraform fmt tests/aws/data.tftest.hcl`\r\n\r\n### Proposal\r\n\r\nExtending `fmt` subcommand to `.tfmock.hcl` files\r\n\r\n### References\r\n\r\n_No response_\n\n</pr_description>\n\n<instructions>\n# Task Instructions\n\n## Overview\n\nYou're a software engineer interacting continuously with a computer by submitting commands.\nYou'll be helping implement necessary changes to meet requirements in the PR description.\nYour task is specifically to make changes to non-test files in the current directory in order to fix the issue described in the PR description in a way that is general and consistent with the codebase.\n<IMPORTANT>This is an interactive process where you will think and issue AT LEAST ONE command, see the result, then think and issue your next command(s).</important>\n\nFor each response:\n\n1. Include a THOUGHT section explaining your reasoning and what you're trying to accomplish\n2. Provide one or more bash tool calls to execute\n\n## Important Boundaries\n\n- MODIFY: Regular source code files in /testbed (this is the working directory for all your subsequent commands)\n- DO NOT MODIFY: Tests, configuration files (pyproject.toml, setup.cfg, etc.)\n\n## Recommended Workflow\n\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n\n## Command Execution Rules\n\nYou are operating in an environment where\n\n1. You issue at least one command\n3. The system executes the command(s) in a subshell\n4. You see the result(s)\n5. You write your next command(s)\n\nEach response should include:\n\n1. **Reasoning text** where you explain your analysis and plan\n2. At least one tool call with your command\n\n**CRITICAL REQUIREMENTS:**\n\n- Your response SHOULD include reasoning text explaining what you're doing\n- Your response MUST include AT LEAST ONE bash tool call. You can make MULTIPLE tool calls in a single response when the commands are independent (e.g., searching multiple files, reading different parts of the codebase).\n- Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n- However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files\n\nExample of a CORRECT response:\n<example_response>\nI need to understand the Builder-related code. Let me find relevant files and check the project structure.\n\n[Makes multiple bash tool calls: {\"command\": \"ls -la\"}, {\"command\": \"find src -name '*.java' | grep -i builder\"}, {\"command\": \"cat README.md | head -50\"}]\n</example_response>\n\n## Environment Details\n\n- You have a full Linux shell environment\n- Always use non-interactive flags (-y, -f) for commands\n- Avoid interactive tools like vi, nano, or any that require user input\n- You can use bash commands or invoke any tool that is available in the environment\n- You can also create new tools or scripts to help you with the task\n- If a tool isn't available, you can also install it\n\n## Submission\n\nWhen you've completed your work, you MUST submit your changes as a git patch.\nFollow these steps IN ORDER, with SEPARATE commands:\n\nStep 1: Create the patch file\nRun `git diff -- path/to/file1 path/to/file2 > patch.txt` listing only the source files you modified.\nDo NOT commit your changes.\n\n<IMPORTANT>\nThe patch must only contain changes to the specific source files you modified to fix the issue.\nDo not submit file creations or changes to any of the following files:\n\n- test and reproduction files\n- helper scripts, tests, or tools that you created\n- installation, build, packaging, configuration, or setup scripts unless they are directly part of the issue you were fixing (you can assume that the environment is already set up for your client)\n- binary or compiled files\n</IMPORTANT>\n\nStep 2: Verify your patch\nInspect patch.txt to confirm it only contains your intended changes and headers show `--- a/` and `+++ b/` paths.\n\nStep 3: Submit (EXACT command required)\nYou MUST use this EXACT command to submit:\n\n```bash\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt\n```\n\nIf the command fails (nonzero exit status), it will not submit.\n\n<CRITICAL>\n- Creating/viewing the patch and submitting it MUST be separate commands (not combined with &&).\n- If you modify patch.txt after verifying, you SHOULD verify again before submitting.\n- You CANNOT continue working (reading, editing, testing) in any way on this task after submitting.\n</CRITICAL>\n</instructions>"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Let me analyze the PR description to understand the issue:\n\n1. The issue is that `terraform fmt` does not handle `.tfmock.hcl` files\n2. When trying to format a `.tfmock.hcl` file, Terraform returns an error saying only `.tf`, `.tfvars`, and `.tftest.hcl` files can be processed\n3. The proposal is to extend the `fmt` subcommand to support `.tfmock.hcl` files\n\nLet me start by exploring the codebase to understand how the `fmt` command works and where the file extension validation is done.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_5a1b11034ecb433bb2cacc28",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"find /testbed -type f -name \\\"*.go\\\" | head -20\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Let me analyze the PR description to understand the issue:\n\n1. The issue is that `terraform fmt` does not handle `.tfmock.hcl` files\n2. When trying to format a `.tfmock.hcl` file, Terraform returns an error saying only `.tf`, `.tfvars`, and `.tftest.hcl` files can be processed\n3. The proposal is to extend the `fmt` subcommand to support `.tfmock.hcl` files\n\nLet me start by exploring the codebase to understand how the `fmt` command works and where the file extension validation is done."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "find /testbed -type f -name \"*.go\" | head -20",
+            "tool_call_id": "call_5a1b11034ecb433bb2cacc28"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901509-Hm7gY7NXn8NhRYSj5PLr",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901509,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Let me analyze the PR description to understand the issue:\n\n1. The issue is that `terraform fmt` does not handle `.tfmock.hcl` files\n2. When trying to format a `.tfmock.hcl` file, Terraform returns an error saying only `.tf`, `.tfvars`, and `.tftest.hcl` files can be processed\n3. The proposal is to extend the `fmt` subcommand to support `.tfmock.hcl` files\n\nLet me start by exploring the codebase to understand how the `fmt` command works and where the file extension validation is done.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_5a1b11034ecb433bb2cacc28",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"find /testbed -type f -name \\\"*.go\\\" | head -20\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Let me analyze the PR description to understand the issue:\n\n1. The issue is that `terraform fmt` does not handle `.tfmock.hcl` files\n2. When trying to format a `.tfmock.hcl` file, Terraform returns an error saying only `.tf`, `.tfvars`, and `.tftest.hcl` files can be processed\n3. The proposal is to extend the `fmt` subcommand to support `.tfmock.hcl` files\n\nLet me start by exploring the codebase to understand how the `fmt` command works and where the file extension validation is done."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1365,
+            "completion_tokens": 149,
+            "total_tokens": 1514,
+            "cost": 0.0017394,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 128,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0017394,
+              "upstream_inference_prompt_cost": 0.0012626,
+              "upstream_inference_completions_cost": 0.0004768
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 127,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0017394,
+        "timestamp": 1770901515.7223334
+      }
+    },
+    {
+      "content": "/testbed/plugins.go\n/testbed/help.go\n/testbed/signal_unix.go\n/testbed/working_dir.go\n/testbed/telemetry.go\n/testbed/internal/plugin6/grpc_provider_test.go\n/testbed/internal/plugin6/convert/diagnostics.go\n/testbed/internal/plugin6/convert/schema_test.go\n/testbed/internal/plugin6/convert/functions_test.go\n/testbed/internal/plugin6/convert/schema.go\n/testbed/internal/plugin6/convert/functions.go\n/testbed/internal/plugin6/convert/diagnostics_test.go\n/testbed/internal/plugin6/doc.go\n/testbed/internal/plugin6/grpc_provider.go\n/testbed/internal/plugin6/serve.go\n/testbed/internal/plugin6/grpc_error.go\n/testbed/internal/plugin6/mock_proto/generate.go\n/testbed/internal/plugin6/mock_proto/mock.go\n/testbed/internal/stacks/stackconfig/provider_requirements.go\n/testbed/internal/stacks/stackconfig/stack.go\n[exit code 0]",
+      "extra": {
+        "raw_output": "/testbed/plugins.go\n/testbed/help.go\n/testbed/signal_unix.go\n/testbed/working_dir.go\n/testbed/telemetry.go\n/testbed/internal/plugin6/grpc_provider_test.go\n/testbed/internal/plugin6/convert/diagnostics.go\n/testbed/internal/plugin6/convert/schema_test.go\n/testbed/internal/plugin6/convert/functions_test.go\n/testbed/internal/plugin6/convert/schema.go\n/testbed/internal/plugin6/convert/functions.go\n/testbed/internal/plugin6/convert/diagnostics_test.go\n/testbed/internal/plugin6/doc.go\n/testbed/internal/plugin6/grpc_provider.go\n/testbed/internal/plugin6/serve.go\n/testbed/internal/plugin6/grpc_error.go\n/testbed/internal/plugin6/mock_proto/generate.go\n/testbed/internal/plugin6/mock_proto/mock.go\n/testbed/internal/stacks/stackconfig/provider_requirements.go\n/testbed/internal/stacks/stackconfig/stack.go\n",
+        "returncode": 0,
+        "timestamp": 1770901515.8450038,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_5a1b11034ecb433bb2cacc28",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Let me look for files related to the `fmt` command.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_4cae3ef248b842e6896dc3ea",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"find /testbed -type f -name \\\"*.go\\\" | xargs grep -l \\\"fmt\\\" | grep -i command | head -20\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Let me look for files related to the `fmt` command."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "find /testbed -type f -name \"*.go\" | xargs grep -l \"fmt\" | grep -i command | head -20",
+            "tool_call_id": "call_4cae3ef248b842e6896dc3ea"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901515-j5Nq2WOZdYDfRfc1wfC9",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901515,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Let me look for files related to the `fmt` command.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_4cae3ef248b842e6896dc3ea",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"find /testbed -type f -name \\\"*.go\\\" | xargs grep -l \\\"fmt\\\" | grep -i command | head -20\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Let me look for files related to the `fmt` command."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1712,
+            "completion_tokens": 53,
+            "total_tokens": 1765,
+            "cost": 0.0017792,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 128,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0017792,
+              "upstream_inference_prompt_cost": 0.0016096,
+              "upstream_inference_completions_cost": 0.0001696
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 13,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0017792,
+        "timestamp": 1770901519.603283
+      }
+    },
+    {
+      "content": "/testbed/internal/command/command.go\n/testbed/internal/command/plugins.go\n/testbed/internal/command/meta_vars.go\n/testbed/internal/command/import_test.go\n/testbed/internal/command/get.go\n/testbed/internal/command/apply_test.go\n/testbed/internal/command/console.go\n/testbed/internal/command/init_test.go\n/testbed/internal/command/hook_module_install.go\n/testbed/internal/command/metadata_functions.go\n/testbed/internal/command/plan.go\n/testbed/internal/command/taint.go\n/testbed/internal/command/jsonfunction/parameter_test.go\n/testbed/internal/command/jsonfunction/function_test.go\n/testbed/internal/command/jsonfunction/function.go\n/testbed/internal/command/output.go\n/testbed/internal/command/plan_test.go\n/testbed/internal/command/e2etest/init_test.go\n/testbed/internal/command/e2etest/main_test.go\n/testbed/internal/command/e2etest/provider_dev_test.go\n[exit code 0]",
+      "extra": {
+        "raw_output": "/testbed/internal/command/command.go\n/testbed/internal/command/plugins.go\n/testbed/internal/command/meta_vars.go\n/testbed/internal/command/import_test.go\n/testbed/internal/command/get.go\n/testbed/internal/command/apply_test.go\n/testbed/internal/command/console.go\n/testbed/internal/command/init_test.go\n/testbed/internal/command/hook_module_install.go\n/testbed/internal/command/metadata_functions.go\n/testbed/internal/command/plan.go\n/testbed/internal/command/taint.go\n/testbed/internal/command/jsonfunction/parameter_test.go\n/testbed/internal/command/jsonfunction/function_test.go\n/testbed/internal/command/jsonfunction/function.go\n/testbed/internal/command/output.go\n/testbed/internal/command/plan_test.go\n/testbed/internal/command/e2etest/init_test.go\n/testbed/internal/command/e2etest/main_test.go\n/testbed/internal/command/e2etest/provider_dev_test.go\n",
+        "returncode": 0,
+        "timestamp": 1770901519.6954622,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_4cae3ef248b842e6896dc3ea",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Let me look for files specifically named `fmt` or containing \"fmt_command\" in the path.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_7d6263fb8a8b4267b57ea79b",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"find /testbed -type f -name \\\"*fmt*.go\\\" | head -20\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Let me look for files specifically named `fmt` or containing \"fmt_command\" in the path."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "find /testbed -type f -name \"*fmt*.go\" | head -20",
+            "tool_call_id": "call_7d6263fb8a8b4267b57ea79b"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901519-oq05l0uVZAdlv0pvsa9a",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901519,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Let me look for files specifically named `fmt` or containing \"fmt_command\" in the path.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_7d6263fb8a8b4267b57ea79b",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"find /testbed -type f -name \\\"*fmt*.go\\\" | head -20\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Let me look for files specifically named `fmt` or containing \"fmt_command\" in the path."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1951,
+            "completion_tokens": 48,
+            "total_tokens": 1999,
+            "cost": 0.0021046,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0021046,
+              "upstream_inference_prompt_cost": 0.001951,
+              "upstream_inference_completions_cost": 0.0001536
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 22,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0021046,
+        "timestamp": 1770901526.8812482
+      }
+    },
+    {
+      "content": "/testbed/internal/command/fmt_test.go\n/testbed/internal/command/fmt.go\n[exit code 0]",
+      "extra": {
+        "raw_output": "/testbed/internal/command/fmt_test.go\n/testbed/internal/command/fmt.go\n",
+        "returncode": 0,
+        "timestamp": 1770901526.9606001,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_7d6263fb8a8b4267b57ea79b",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "I found the `fmt.go` file. Let me examine it to understand how it handles file extensions.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_aa54ccec92c3466291626ed9",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cat /testbed/internal/command/fmt.go\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "I found the `fmt.go` file. Let me examine it to understand how it handles file extensions."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cat /testbed/internal/command/fmt.go",
+            "tool_call_id": "call_aa54ccec92c3466291626ed9"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901527-9lYNN9uEqqbA5xHo9vQB",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901527,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "I found the `fmt.go` file. Let me examine it to understand how it handles file extensions.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_aa54ccec92c3466291626ed9",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"cat /testbed/internal/command/fmt.go\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "I found the `fmt.go` file. Let me examine it to understand how it handles file extensions."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 2026,
+            "completion_tokens": 40,
+            "total_tokens": 2066,
+            "cost": 0.0020516,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 128,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0020516,
+              "upstream_inference_prompt_cost": 0.0019236,
+              "upstream_inference_completions_cost": 0.000128
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 23,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0020516,
+        "timestamp": 1770901532.089104
+      }
+    },
+    {
+      "content": "// Copyright (c) HashiCorp, Inc.\n// SPDX-License-Identifier: BUSL-1.1\n\npackage command\n\nimport (\n\t\"bytes\"\n\t\"fmt\"\n\t\"io\"\n\t\"io/ioutil\"\n\t\"log\"\n\t\"os\"\n\t\"os/exec\"\n\t\"path/filepath\"\n\t\"strings\"\n\n\t\"github.com/hashicorp/cli\"\n\t\"github.com/hashicorp/hcl/v2\"\n\t\"github.com/hashicorp/hcl/v2/hclsyntax\"\n\t\"github.com/hashicorp/hcl/v2/hclwrite\"\n\n\t\"github.com/hashicorp/terraform/internal/configs\"\n\t\"github.com/hashicorp/terraform/internal/tfdiags\"\n)\n\nconst (\n\tstdinArg = \"-\"\n)\n\nvar (\n\tfmtSupportedExts = []string{\n\t\t\".tf\",\n\t\t\".tfvars\",\n\t\t\".tftest.hcl\",\n\t}\n)\n\n// FmtCommand is a Command implementation that rewrites Terraform config\n// files to a canonical format and style.\ntype FmtCommand struct {\n\tMeta\n\tlist      bool\n\twrite     bool\n\tdiff      bool\n\tcheck     bool\n\trecursive bool\n\tinput     io.Reader // STDIN if nil\n}\n\nfunc (c *FmtCommand) Run(args []string) int {\n\tif c.input == nil {\n\t\tc.input = os.Stdin\n\t}\n\n\targs = c.Meta.process(args)\n\tcmdFlags := c.Meta.defaultFlagSet(\"fmt\")\n\tcmdFlags.BoolVar(&c.list, \"list\", true, \"list\")\n\tcmdFlags.BoolVar(&c.write, \"write\", true, \"write\")\n\tcmdFlags.BoolVar(&c.diff, \"diff\", false, \"diff\")\n\tcmdFlags.BoolVar(&c.check, \"check\", false, \"check\")\n\tcmdFlags.BoolVar(&c.recursive, \"recursive\", false, \"recursive\")\n\tcmdFlags.Usage = func() { c.Ui.Error(c.Help()) }\n\tif err := cmdFlags.Parse(args); err != nil {\n\t\tc.Ui.Error(fmt.Sprintf(\"Error parsing command-line flags: %s\\n\", err.Error()))\n\t\treturn 1\n\t}\n\n\targs = cmdFlags.Args()\n\n\tvar paths []string\n\tif len(args) == 0 {\n\t\tpaths = []string{\".\"}\n\t} else if args[0] == stdinArg {\n\t\tc.list = false\n\t\tc.write = false\n\t} else {\n\t\tpaths = args\n\t}\n\n\tvar output io.Writer\n\tlist := c.list // preserve the original value of -list\n\tif c.check {\n\t\t// set to true so we can use the list output to check\n\t\t// if the input needs formatting\n\t\tc.list = true\n\t\tc.write = false\n\t\toutput = &bytes.Buffer{}\n\t} else {\n\t\toutput = &cli.UiWriter{Ui: c.Ui}\n\t}\n\n\tdiags := c.fmt(paths, c.input, output)\n\tc.showDiagnostics(diags)\n\tif diags.HasErrors() {\n\t\treturn 2\n\t}\n\n\tif c.check {\n\t\tbuf := output.(*bytes.Buffer)\n\t\tok := buf.Len() == 0\n\t\tif list {\n\t\t\tio.Copy(&cli.UiWriter{Ui: c.Ui}, buf)\n\t\t}\n\t\tif ok {\n\t\t\treturn 0\n\t\t} else {\n\t\t\treturn 3\n\t\t}\n\t}\n\n\treturn 0\n}\n\nfunc (c *FmtCommand) fmt(paths []string, stdin io.Reader, stdout io.Writer) tfdiags.Diagnostics {\n\tvar diags tfdiags.Diagnostics\n\n\tif len(paths) == 0 { // Assuming stdin, then.\n\t\tif c.write {\n\t\t\tdiags = diags.Append(fmt.Errorf(\"Option -write cannot be used when reading from stdin\"))\n\t\t\treturn diags\n\t\t}\n\t\tfileDiags := c.processFile(\"<stdin>\", stdin, stdout, true)\n\t\tdiags = diags.Append(fileDiags)\n\t\treturn diags\n\t}\n\n\tfor _, path := range paths {\n\t\tpath = c.normalizePath(path)\n\t\tinfo, err := os.Stat(path)\n\t\tif err != nil {\n\t\t\tdiags = diags.Append(fmt.Errorf(\"No file or directory at %s\", path))\n\t\t\treturn diags\n\t\t}\n\t\tif info.IsDir() {\n\t\t\tdirDiags := c.processDir(path, stdout)\n\t\t\tdiags = diags.Append(dirDiags)\n\t\t} else {\n\t\t\tfmtd := false\n\t\t\tfor _, ext := range fmtSupportedExts {\n\t\t\t\tif strings.HasSuffix(path, ext) {\n\t\t\t\t\tf, err := os.Open(path)\n\t\t\t\t\tif err != nil {\n\t\t\t\t\t\t// Open does not produce error messages that are end-user-appropriate,\n\t\t\t\t\t\t// so we'll need to simplify here.\n\t\t\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Failed to read file %s\", path))\n\t\t\t\t\t\tcontinue\n\t\t\t\t\t}\n\n\t\t\t\t\tfileDiags := c.processFile(c.normalizePath(path), f, stdout, false)\n\t\t\t\t\tdiags = diags.Append(fileDiags)\n\t\t\t\t\tf.Close()\n\n\t\t\t\t\t// Take note that we processed the file.\n\t\t\t\t\tfmtd = true\n\n\t\t\t\t\t// Don't check the remaining extensions.\n\t\t\t\t\tbreak\n\t\t\t\t}\n\t\t\t}\n\n\t\t\tif !fmtd {\n\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\"))\n\t\t\t\tcontinue\n\t\t\t}\n\t\t}\n\t}\n\n\treturn diags\n}\n\nfunc (c *FmtCommand) processFile(path string, r io.Reader, w io.Writer, isStdout bool) tfdiags.Diagnostics {\n\tvar diags tfdiags.Diagnostics\n\n\tlog.Printf(\"[TRACE] terraform fmt: Formatting %s\", path)\n\n\tsrc, err := ioutil.ReadAll(r)\n\tif err != nil {\n\t\tdiags = diags.Append(fmt.Errorf(\"Failed to read %s\", path))\n\t\treturn diags\n\t}\n\n\t// Register this path as a synthetic configuration source, so that any\n\t// diagnostic errors can include the source code snippet\n\tc.registerSynthConfigSource(path, src)\n\n\t// File must be parseable as HCL native syntax before we'll try to format\n\t// it. If not, the formatter is likely to make drastic changes that would\n\t// be hard for the user to undo.\n\t_, syntaxDiags := hclsyntax.ParseConfig(src, path, hcl.Pos{Line: 1, Column: 1})\n\tif syntaxDiags.HasErrors() {\n\t\tdiags = diags.Append(syntaxDiags)\n\t\treturn diags\n\t}\n\n\tresult := c.formatSourceCode(src, path)\n\n\tif !bytes.Equal(src, result) {\n\t\t// Something was changed\n\t\tif c.list {\n\t\t\tfmt.Fprintln(w, path)\n\t\t}\n\t\tif c.write {\n\t\t\terr := ioutil.WriteFile(path, result, 0644)\n\t\t\tif err != nil {\n\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Failed to write %s\", path))\n\t\t\t\treturn diags\n\t\t\t}\n\t\t}\n\t\tif c.diff {\n\t\t\tdiff, err := bytesDiff(src, result, path)\n\t\t\tif err != nil {\n\t\t\t\tdiags = diags.Append(fmt.Erro\n... [6527 characters elided] ...\ntCommand) formatTypeExpr(tokens hclwrite.Tokens) hclwrite.Tokens {\n\tswitch len(tokens) {\n\tcase 1:\n\t\tkwTok := tokens[0]\n\t\tif kwTok.Type != hclsyntax.TokenIdent {\n\t\t\t// Not a single type keyword, then.\n\t\t\treturn tokens\n\t\t}\n\n\t\t// Collection types without an explicit element type mean\n\t\t// the element type is \"any\", so we'll normalize that.\n\t\tswitch string(kwTok.Bytes) {\n\t\tcase \"list\", \"map\", \"set\":\n\t\t\treturn hclwrite.Tokens{\n\t\t\t\tkwTok,\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenOParen,\n\t\t\t\t\tBytes: []byte(\"(\"),\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenIdent,\n\t\t\t\t\tBytes: []byte(\"any\"),\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenCParen,\n\t\t\t\t\tBytes: []byte(\")\"),\n\t\t\t\t},\n\t\t\t}\n\t\tdefault:\n\t\t\treturn tokens\n\t\t}\n\n\tcase 3:\n\t\t// A pre-0.12 legacy quoted string type, like \"string\".\n\t\toQuote := tokens[0]\n\t\tstrTok := tokens[1]\n\t\tcQuote := tokens[2]\n\t\tif oQuote.Type != hclsyntax.TokenOQuote || strTok.Type != hclsyntax.TokenQuotedLit || cQuote.Type != hclsyntax.TokenCQuote {\n\t\t\t// Not a quoted string sequence, then.\n\t\t\treturn tokens\n\t\t}\n\n\t\t// Because this quoted syntax is from Terraform 0.11 and\n\t\t// earlier, which didn't have the idea of \"any\" as an,\n\t\t// element type, we use string as the default element\n\t\t// type. That will avoid oddities if somehow the configuration\n\t\t// was relying on numeric values being auto-converted to\n\t\t// string, as 0.11 would do. This mimicks what terraform\n\t\t// 0.12upgrade used to do, because we'd found real-world\n\t\t// modules that were depending on the auto-stringing.)\n\t\tswitch string(strTok.Bytes) {\n\t\tcase \"string\":\n\t\t\treturn hclwrite.Tokens{\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenIdent,\n\t\t\t\t\tBytes: []byte(\"string\"),\n\t\t\t\t},\n\t\t\t}\n\t\tcase \"list\":\n\t\t\treturn hclwrite.Tokens{\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenIdent,\n\t\t\t\t\tBytes: []byte(\"list\"),\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenOParen,\n\t\t\t\t\tBytes: []byte(\"(\"),\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenIdent,\n\t\t\t\t\tBytes: []byte(\"string\"),\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenCParen,\n\t\t\t\t\tBytes: []byte(\")\"),\n\t\t\t\t},\n\t\t\t}\n\t\tcase \"map\":\n\t\t\treturn hclwrite.Tokens{\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenIdent,\n\t\t\t\t\tBytes: []byte(\"map\"),\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenOParen,\n\t\t\t\t\tBytes: []byte(\"(\"),\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenIdent,\n\t\t\t\t\tBytes: []byte(\"string\"),\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenCParen,\n\t\t\t\t\tBytes: []byte(\")\"),\n\t\t\t\t},\n\t\t\t}\n\t\tdefault:\n\t\t\t// Something else we're not expecting, then.\n\t\t\treturn tokens\n\t\t}\n\tdefault:\n\t\treturn tokens\n\t}\n}\n\nfunc (c *FmtCommand) trimNewlines(tokens hclwrite.Tokens) hclwrite.Tokens {\n\tif len(tokens) == 0 {\n\t\treturn nil\n\t}\n\tvar start, end int\n\tfor start = 0; start < len(tokens); start++ {\n\t\tif tokens[start].Type != hclsyntax.TokenNewline {\n\t\t\tbreak\n\t\t}\n\t}\n\tfor end = len(tokens); end > 0; end-- {\n\t\tif tokens[end-1].Type != hclsyntax.TokenNewline {\n\t\t\tbreak\n\t\t}\n\t}\n\treturn tokens[start:end]\n}\n\nfunc (c *FmtCommand) Help() string {\n\thelpText := `\nUsage: terraform [global options] fmt [options] [target...]\n\n  Rewrites all Terraform configuration files to a canonical format. All\n  configuration files (.tf), variables files (.tfvars), and testing files \n  (.tftest.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n  .tftest.json) are not modified.\n\n  By default, fmt scans the current directory for configuration files. If you\n  provide a directory for the target argument, then fmt will scan that\n  directory instead. If you provide a file, then fmt will process just that\n  file. If you provide a single dash (\"-\"), then fmt will read from standard\n  input (STDIN).\n\n  The content must be in the Terraform language native syntax; JSON is not\n  supported.\n\nOptions:\n\n  -list=false    Don't list files whose formatting differs\n                 (always disabled if using STDIN)\n\n  -write=false   Don't write to source files\n                 (always disabled if using STDIN or -check)\n\n  -diff          Display diffs of formatting changes\n\n  -check         Check if the input is formatted. Exit status will be 0 if all\n                 input is properly formatted and non-zero otherwise.\n\n  -no-color      If specified, output won't contain any color.\n\n  -recursive     Also process files in subdirectories. By default, only the\n                 given directory (or current directory) is processed.\n`\n\treturn strings.TrimSpace(helpText)\n}\n\nfunc (c *FmtCommand) Synopsis() string {\n\treturn \"Reformat your configuration in the standard style\"\n}\n\nfunc bytesDiff(b1, b2 []byte, path string) (data []byte, err error) {\n\tf1, err := ioutil.TempFile(\"\", \"\")\n\tif err != nil {\n\t\treturn\n\t}\n\tdefer os.Remove(f1.Name())\n\tdefer f1.Close()\n\n\tf2, err := ioutil.TempFile(\"\", \"\")\n\tif err != nil {\n\t\treturn\n\t}\n\tdefer os.Remove(f2.Name())\n\tdefer f2.Close()\n\n\tf1.Write(b1)\n\tf2.Write(b2)\n\n\tdata, err = exec.Command(\"diff\", \"--label=old/\"+path, \"--label=new/\"+path, \"-u\", f1.Name(), f2.Name()).CombinedOutput()\n\tif len(data) > 0 {\n\t\t// diff exits with a non-zero status when the files don't match.\n\t\t// Ignore that failure as long as we get output.\n\t\terr = nil\n\t}\n\treturn\n}\n[exit code 0]",
+      "extra": {
+        "raw_output": "// Copyright (c) HashiCorp, Inc.\n// SPDX-License-Identifier: BUSL-1.1\n\npackage command\n\nimport (\n\t\"bytes\"\n\t\"fmt\"\n\t\"io\"\n\t\"io/ioutil\"\n\t\"log\"\n\t\"os\"\n\t\"os/exec\"\n\t\"path/filepath\"\n\t\"strings\"\n\n\t\"github.com/hashicorp/cli\"\n\t\"github.com/hashicorp/hcl/v2\"\n\t\"github.com/hashicorp/hcl/v2/hclsyntax\"\n\t\"github.com/hashicorp/hcl/v2/hclwrite\"\n\n\t\"github.com/hashicorp/terraform/internal/configs\"\n\t\"github.com/hashicorp/terraform/internal/tfdiags\"\n)\n\nconst (\n\tstdinArg = \"-\"\n)\n\nvar (\n\tfmtSupportedExts = []string{\n\t\t\".tf\",\n\t\t\".tfvars\",\n\t\t\".tftest.hcl\",\n\t}\n)\n\n// FmtCommand is a Command implementation that rewrites Terraform config\n// files to a canonical format and style.\ntype FmtCommand struct {\n\tMeta\n\tlist      bool\n\twrite     bool\n\tdiff      bool\n\tcheck     bool\n\trecursive bool\n\tinput     io.Reader // STDIN if nil\n}\n\nfunc (c *FmtCommand) Run(args []string) int {\n\tif c.input == nil {\n\t\tc.input = os.Stdin\n\t}\n\n\targs = c.Meta.process(args)\n\tcmdFlags := c.Meta.defaultFlagSet(\"fmt\")\n\tcmdFlags.BoolVar(&c.list, \"list\", true, \"list\")\n\tcmdFlags.BoolVar(&c.write, \"write\", true, \"write\")\n\tcmdFlags.BoolVar(&c.diff, \"diff\", false, \"diff\")\n\tcmdFlags.BoolVar(&c.check, \"check\", false, \"check\")\n\tcmdFlags.BoolVar(&c.recursive, \"recursive\", false, \"recursive\")\n\tcmdFlags.Usage = func() { c.Ui.Error(c.Help()) }\n\tif err := cmdFlags.Parse(args); err != nil {\n\t\tc.Ui.Error(fmt.Sprintf(\"Error parsing command-line flags: %s\\n\", err.Error()))\n\t\treturn 1\n\t}\n\n\targs = cmdFlags.Args()\n\n\tvar paths []string\n\tif len(args) == 0 {\n\t\tpaths = []string{\".\"}\n\t} else if args[0] == stdinArg {\n\t\tc.list = false\n\t\tc.write = false\n\t} else {\n\t\tpaths = args\n\t}\n\n\tvar output io.Writer\n\tlist := c.list // preserve the original value of -list\n\tif c.check {\n\t\t// set to true so we can use the list output to check\n\t\t// if the input needs formatting\n\t\tc.list = true\n\t\tc.write = false\n\t\toutput = &bytes.Buffer{}\n\t} else {\n\t\toutput = &cli.UiWriter{Ui: c.Ui}\n\t}\n\n\tdiags := c.fmt(paths, c.input, output)\n\tc.showDiagnostics(diags)\n\tif diags.HasErrors() {\n\t\treturn 2\n\t}\n\n\tif c.check {\n\t\tbuf := output.(*bytes.Buffer)\n\t\tok := buf.Len() == 0\n\t\tif list {\n\t\t\tio.Copy(&cli.UiWriter{Ui: c.Ui}, buf)\n\t\t}\n\t\tif ok {\n\t\t\treturn 0\n\t\t} else {\n\t\t\treturn 3\n\t\t}\n\t}\n\n\treturn 0\n}\n\nfunc (c *FmtCommand) fmt(paths []string, stdin io.Reader, stdout io.Writer) tfdiags.Diagnostics {\n\tvar diags tfdiags.Diagnostics\n\n\tif len(paths) == 0 { // Assuming stdin, then.\n\t\tif c.write {\n\t\t\tdiags = diags.Append(fmt.Errorf(\"Option -write cannot be used when reading from stdin\"))\n\t\t\treturn diags\n\t\t}\n\t\tfileDiags := c.processFile(\"<stdin>\", stdin, stdout, true)\n\t\tdiags = diags.Append(fileDiags)\n\t\treturn diags\n\t}\n\n\tfor _, path := range paths {\n\t\tpath = c.normalizePath(path)\n\t\tinfo, err := os.Stat(path)\n\t\tif err != nil {\n\t\t\tdiags = diags.Append(fmt.Errorf(\"No file or directory at %s\", path))\n\t\t\treturn diags\n\t\t}\n\t\tif info.IsDir() {\n\t\t\tdirDiags := c.processDir(path, stdout)\n\t\t\tdiags = diags.Append(dirDiags)\n\t\t} else {\n\t\t\tfmtd := false\n\t\t\tfor _, ext := range fmtSupportedExts {\n\t\t\t\tif strings.HasSuffix(path, ext) {\n\t\t\t\t\tf, err := os.Open(path)\n\t\t\t\t\tif err != nil {\n\t\t\t\t\t\t// Open does not produce error messages that are end-user-appropriate,\n\t\t\t\t\t\t// so we'll need to simplify here.\n\t\t\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Failed to read file %s\", path))\n\t\t\t\t\t\tcontinue\n\t\t\t\t\t}\n\n\t\t\t\t\tfileDiags := c.processFile(c.normalizePath(path), f, stdout, false)\n\t\t\t\t\tdiags = diags.Append(fileDiags)\n\t\t\t\t\tf.Close()\n\n\t\t\t\t\t// Take note that we processed the file.\n\t\t\t\t\tfmtd = true\n\n\t\t\t\t\t// Don't check the remaining extensions.\n\t\t\t\t\tbreak\n\t\t\t\t}\n\t\t\t}\n\n\t\t\tif !fmtd {\n\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\"))\n\t\t\t\tcontinue\n\t\t\t}\n\t\t}\n\t}\n\n\treturn diags\n}\n\nfunc (c *FmtCommand) processFile(path string, r io.Reader, w io.Writer, isStdout bool) tfdiags.Diagnostics {\n\tvar diags tfdiags.Diagnostics\n\n\tlog.Printf(\"[TRACE] terraform fmt: Formatting %s\", path)\n\n\tsrc, err := ioutil.ReadAll(r)\n\tif err != nil {\n\t\tdiags = diags.Append(fmt.Errorf(\"Failed to read %s\", path))\n\t\treturn diags\n\t}\n\n\t// Register this path as a synthetic configuration source, so that any\n\t// diagnostic errors can include the source code snippet\n\tc.registerSynthConfigSource(path, src)\n\n\t// File must be parseable as HCL native syntax before we'll try to format\n\t// it. If not, the formatter is likely to make drastic changes that would\n\t// be hard for the user to undo.\n\t_, syntaxDiags := hclsyntax.ParseConfig(src, path, hcl.Pos{Line: 1, Column: 1})\n\tif syntaxDiags.HasErrors() {\n\t\tdiags = diags.Append(syntaxDiags)\n\t\treturn diags\n\t}\n\n\tresult := c.formatSourceCode(src, path)\n\n\tif !bytes.Equal(src, result) {\n\t\t// Something was changed\n\t\tif c.list {\n\t\t\tfmt.Fprintln(w, path)\n\t\t}\n\t\tif c.write {\n\t\t\terr := ioutil.WriteFile(path, result, 0644)\n\t\t\tif err != nil {\n\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Failed to write %s\", path))\n\t\t\t\treturn diags\n\t\t\t}\n\t\t}\n\t\tif c.diff {\n\t\t\tdiff, err := bytesDiff(src, result, path)\n\t\t\tif err != nil {\n\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Failed to generate diff for %s: %s\", path, err))\n\t\t\t\treturn diags\n\t\t\t}\n\t\t\tw.Write(diff)\n\t\t}\n\t}\n\n\tif !c.list && !c.write && !c.diff {\n\t\t_, err = w.Write(result)\n\t\tif err != nil {\n\t\t\tdiags = diags.Append(fmt.Errorf(\"Failed to write result\"))\n\t\t}\n\t}\n\n\treturn diags\n}\n\nfunc (c *FmtCommand) processDir(path string, stdout io.Writer) tfdiags.Diagnostics {\n\tvar diags tfdiags.Diagnostics\n\n\tlog.Printf(\"[TRACE] terraform fmt: looking for files in %s\", path)\n\n\tentries, err := ioutil.ReadDir(path)\n\tif err != nil {\n\t\tswitch {\n\t\tcase os.IsNotExist(err):\n\t\t\tdiags = diags.Append(fmt.Errorf(\"There is no configuration directory at %s\", path))\n\t\tdefault:\n\t\t\t// ReadDir does not produce error messages that are end-user-appropriate,\n\t\t\t// so we'll need to simplify here.\n\t\t\tdiags = diags.Append(fmt.Errorf(\"Cannot read directory %s\", path))\n\t\t}\n\t\treturn diags\n\t}\n\n\tfor _, info := range entries {\n\t\tname := info.Name()\n\t\tif configs.IsIgnoredFile(name) {\n\t\t\tcontinue\n\t\t}\n\t\tsubPath := filepath.Join(path, name)\n\t\tif info.IsDir() {\n\t\t\tif c.recursive {\n\t\t\t\tsubDiags := c.processDir(subPath, stdout)\n\t\t\t\tdiags = diags.Append(subDiags)\n\t\t\t}\n\n\t\t\t// We do not recurse into child directories by default because we\n\t\t\t// want to mimic the file-reading behavior of \"terraform plan\", etc,\n\t\t\t// operating on one module at a time.\n\t\t\tcontinue\n\t\t}\n\n\t\tfor _, ext := range fmtSupportedExts {\n\t\t\tif strings.HasSuffix(name, ext) {\n\t\t\t\tf, err := os.Open(subPath)\n\t\t\t\tif err != nil {\n\t\t\t\t\t// Open does not produce error messages that are end-user-appropriate,\n\t\t\t\t\t// so we'll need to simplify here.\n\t\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Failed to read file %s\", subPath))\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\n\t\t\t\tfileDiags := c.processFile(c.normalizePath(subPath), f, stdout, false)\n\t\t\t\tdiags = diags.Append(fileDiags)\n\t\t\t\tf.Close()\n\n\t\t\t\t// Don't need to check the remaining extensions.\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t}\n\n\treturn diags\n}\n\n// formatSourceCode is the formatting logic itself, applied to each file that\n// is selected (directly or indirectly) on the command line.\nfunc (c *FmtCommand) formatSourceCode(src []byte, filename string) []byte {\n\tf, diags := hclwrite.ParseConfig(src, filename, hcl.InitialPos)\n\tif diags.HasErrors() {\n\t\t// It would be weird to get here because the caller should already have\n\t\t// checked for syntax errors and returned them. We'll just do nothing\n\t\t// in this case, returning the input exactly as given.\n\t\treturn src\n\t}\n\n\tc.formatBody(f.Body(), nil)\n\n\treturn f.Bytes()\n}\n\nfunc (c *FmtCommand) formatBody(body *hclwrite.Body, inBlocks []string) {\n\tattrs := body.Attributes()\n\tfor name, attr := range attrs {\n\t\tif len(inBlocks) == 1 && inBlocks[0] == \"variable\" && name == \"type\" {\n\t\t\tcleanedExprTokens := c.formatTypeExpr(attr.Expr().BuildTokens(nil))\n\t\t\tbody.SetAttributeRaw(name, cleanedExprTokens)\n\t\t\tcontinue\n\t\t}\n\t\tcleanedExprTokens := c.formatValueExpr(attr.Expr().BuildTokens(nil))\n\t\tbody.SetAttributeRaw(name, cleanedExprTokens)\n\t}\n\n\tblocks := body.Blocks()\n\tfor _, block := range blocks {\n\t\t// Normalize the label formatting, removing any weird stuff like\n\t\t// interleaved inline comments and using the idiomatic quoted\n\t\t// label syntax.\n\t\tblock.SetLabels(block.Labels())\n\n\t\tinBlocks := append(inBlocks, block.Type())\n\t\tc.formatBody(block.Body(), inBlocks)\n\t}\n}\n\nfunc (c *FmtCommand) formatValueExpr(tokens hclwrite.Tokens) hclwrite.Tokens {\n\tif len(tokens) < 5 {\n\t\t// Can't possibly be a \"${ ... }\" sequence without at least enough\n\t\t// tokens for the delimiters and one token inside them.\n\t\treturn tokens\n\t}\n\toQuote := tokens[0]\n\toBrace := tokens[1]\n\tcBrace := tokens[len(tokens)-2]\n\tcQuote := tokens[len(tokens)-1]\n\tif oQuote.Type != hclsyntax.TokenOQuote || oBrace.Type != hclsyntax.TokenTemplateInterp || cBrace.Type != hclsyntax.TokenTemplateSeqEnd || cQuote.Type != hclsyntax.TokenCQuote {\n\t\t// Not an interpolation sequence at all, then.\n\t\treturn tokens\n\t}\n\n\tinside := tokens[2 : len(tokens)-2]\n\n\t// We're only interested in sequences that are provable to be single\n\t// interpolation sequences, which we'll determine by hunting inside\n\t// the interior tokens for any other interpolation sequences. This is\n\t// likely to produce false negatives sometimes, but that's better than\n\t// false positives and we're mainly interested in catching the easy cases\n\t// here.\n\tquotes := 0\n\tfor _, token := range inside {\n\t\tif token.Type == hclsyntax.TokenOQuote {\n\t\t\tquotes++\n\t\t\tcontinue\n\t\t}\n\t\tif token.Type == hclsyntax.TokenCQuote {\n\t\t\tquotes--\n\t\t\tcontinue\n\t\t}\n\t\tif quotes > 0 {\n\t\t\t// Interpolation sequences inside nested quotes are okay, because\n\t\t\t// they are part of a nested expression.\n\t\t\t// \"${foo(\"${bar}\")}\"\n\t\t\tcontinue\n\t\t}\n\t\tif token.Type == hclsyntax.TokenTemplateInterp || token.Type == hclsyntax.TokenTemplateSeqEnd {\n\t\t\t// We've found another template delimiter within our interior\n\t\t\t// tokens, which suggests that we've found something like this:\n\t\t\t// \"${foo}${bar}\"\n\t\t\t// That isn't unwrappable, so we'll leave the whole expression alone.\n\t\t\treturn tokens\n\t\t}\n\t\tif token.Type == hclsyntax.TokenQuotedLit {\n\t\t\t// If there's any literal characters in the outermost\n\t\t\t// quoted sequence then it is not unwrappable.\n\t\t\treturn tokens\n\t\t}\n\t}\n\n\t// If we got down here without an early return then this looks like\n\t// an unwrappable sequence, but we'll trim any leading and trailing\n\t// newlines that might result in an invalid result if we were to\n\t// naively trim something like this:\n\t// \"${\n\t//    foo\n\t// }\"\n\ttrimmed := c.trimNewlines(inside)\n\n\t// Finally, we check if the unwrapped expression is on multiple lines. If\n\t// so, we ensure that it is surrounded by parenthesis to make sure that it\n\t// parses correctly after unwrapping. This may be redundant in some cases,\n\t// but is required for at least multi-line ternary expressions.\n\tisMultiLine := false\n\thasLeadingParen := false\n\thasTrailingParen := false\n\tfor i, token := range trimmed {\n\t\tswitch {\n\t\tcase i == 0 && token.Type == hclsyntax.TokenOParen:\n\t\t\thasLeadingParen = true\n\t\tcase token.Type == hclsyntax.TokenNewline:\n\t\t\tisMultiLine = true\n\t\tcase i == len(trimmed)-1 && token.Type == hclsyntax.TokenCParen:\n\t\t\thasTrailingParen = true\n\t\t}\n\t}\n\tif isMultiLine && !(hasLeadingParen && hasTrailingParen) {\n\t\twrapped := make(hclwrite.Tokens, 0, len(trimmed)+2)\n\t\twrapped = append(wrapped, &hclwrite.Token{\n\t\t\tType:  hclsyntax.TokenOParen,\n\t\t\tBytes: []byte(\"(\"),\n\t\t})\n\t\twrapped = append(wrapped, trimmed...)\n\t\twrapped = append(wrapped, &hclwrite.Token{\n\t\t\tType:  hclsyntax.TokenCParen,\n\t\t\tBytes: []byte(\")\"),\n\t\t})\n\n\t\treturn wrapped\n\t}\n\n\treturn trimmed\n}\n\nfunc (c *FmtCommand) formatTypeExpr(tokens hclwrite.Tokens) hclwrite.Tokens {\n\tswitch len(tokens) {\n\tcase 1:\n\t\tkwTok := tokens[0]\n\t\tif kwTok.Type != hclsyntax.TokenIdent {\n\t\t\t// Not a single type keyword, then.\n\t\t\treturn tokens\n\t\t}\n\n\t\t// Collection types without an explicit element type mean\n\t\t// the element type is \"any\", so we'll normalize that.\n\t\tswitch string(kwTok.Bytes) {\n\t\tcase \"list\", \"map\", \"set\":\n\t\t\treturn hclwrite.Tokens{\n\t\t\t\tkwTok,\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenOParen,\n\t\t\t\t\tBytes: []byte(\"(\"),\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenIdent,\n\t\t\t\t\tBytes: []byte(\"any\"),\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenCParen,\n\t\t\t\t\tBytes: []byte(\")\"),\n\t\t\t\t},\n\t\t\t}\n\t\tdefault:\n\t\t\treturn tokens\n\t\t}\n\n\tcase 3:\n\t\t// A pre-0.12 legacy quoted string type, like \"string\".\n\t\toQuote := tokens[0]\n\t\tstrTok := tokens[1]\n\t\tcQuote := tokens[2]\n\t\tif oQuote.Type != hclsyntax.TokenOQuote || strTok.Type != hclsyntax.TokenQuotedLit || cQuote.Type != hclsyntax.TokenCQuote {\n\t\t\t// Not a quoted string sequence, then.\n\t\t\treturn tokens\n\t\t}\n\n\t\t// Because this quoted syntax is from Terraform 0.11 and\n\t\t// earlier, which didn't have the idea of \"any\" as an,\n\t\t// element type, we use string as the default element\n\t\t// type. That will avoid oddities if somehow the configuration\n\t\t// was relying on numeric values being auto-converted to\n\t\t// string, as 0.11 would do. This mimicks what terraform\n\t\t// 0.12upgrade used to do, because we'd found real-world\n\t\t// modules that were depending on the auto-stringing.)\n\t\tswitch string(strTok.Bytes) {\n\t\tcase \"string\":\n\t\t\treturn hclwrite.Tokens{\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenIdent,\n\t\t\t\t\tBytes: []byte(\"string\"),\n\t\t\t\t},\n\t\t\t}\n\t\tcase \"list\":\n\t\t\treturn hclwrite.Tokens{\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenIdent,\n\t\t\t\t\tBytes: []byte(\"list\"),\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenOParen,\n\t\t\t\t\tBytes: []byte(\"(\"),\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenIdent,\n\t\t\t\t\tBytes: []byte(\"string\"),\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenCParen,\n\t\t\t\t\tBytes: []byte(\")\"),\n\t\t\t\t},\n\t\t\t}\n\t\tcase \"map\":\n\t\t\treturn hclwrite.Tokens{\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenIdent,\n\t\t\t\t\tBytes: []byte(\"map\"),\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenOParen,\n\t\t\t\t\tBytes: []byte(\"(\"),\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenIdent,\n\t\t\t\t\tBytes: []byte(\"string\"),\n\t\t\t\t},\n\t\t\t\t{\n\t\t\t\t\tType:  hclsyntax.TokenCParen,\n\t\t\t\t\tBytes: []byte(\")\"),\n\t\t\t\t},\n\t\t\t}\n\t\tdefault:\n\t\t\t// Something else we're not expecting, then.\n\t\t\treturn tokens\n\t\t}\n\tdefault:\n\t\treturn tokens\n\t}\n}\n\nfunc (c *FmtCommand) trimNewlines(tokens hclwrite.Tokens) hclwrite.Tokens {\n\tif len(tokens) == 0 {\n\t\treturn nil\n\t}\n\tvar start, end int\n\tfor start = 0; start < len(tokens); start++ {\n\t\tif tokens[start].Type != hclsyntax.TokenNewline {\n\t\t\tbreak\n\t\t}\n\t}\n\tfor end = len(tokens); end > 0; end-- {\n\t\tif tokens[end-1].Type != hclsyntax.TokenNewline {\n\t\t\tbreak\n\t\t}\n\t}\n\treturn tokens[start:end]\n}\n\nfunc (c *FmtCommand) Help() string {\n\thelpText := `\nUsage: terraform [global options] fmt [options] [target...]\n\n  Rewrites all Terraform configuration files to a canonical format. All\n  configuration files (.tf), variables files (.tfvars), and testing files \n  (.tftest.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n  .tftest.json) are not modified.\n\n  By default, fmt scans the current directory for configuration files. If you\n  provide a directory for the target argument, then fmt will scan that\n  directory instead. If you provide a file, then fmt will process just that\n  file. If you provide a single dash (\"-\"), then fmt will read from standard\n  input (STDIN).\n\n  The content must be in the Terraform language native syntax; JSON is not\n  supported.\n\nOptions:\n\n  -list=false    Don't list files whose formatting differs\n                 (always disabled if using STDIN)\n\n  -write=false   Don't write to source files\n                 (always disabled if using STDIN or -check)\n\n  -diff          Display diffs of formatting changes\n\n  -check         Check if the input is formatted. Exit status will be 0 if all\n                 input is properly formatted and non-zero otherwise.\n\n  -no-color      If specified, output won't contain any color.\n\n  -recursive     Also process files in subdirectories. By default, only the\n                 given directory (or current directory) is processed.\n`\n\treturn strings.TrimSpace(helpText)\n}\n\nfunc (c *FmtCommand) Synopsis() string {\n\treturn \"Reformat your configuration in the standard style\"\n}\n\nfunc bytesDiff(b1, b2 []byte, path string) (data []byte, err error) {\n\tf1, err := ioutil.TempFile(\"\", \"\")\n\tif err != nil {\n\t\treturn\n\t}\n\tdefer os.Remove(f1.Name())\n\tdefer f1.Close()\n\n\tf2, err := ioutil.TempFile(\"\", \"\")\n\tif err != nil {\n\t\treturn\n\t}\n\tdefer os.Remove(f2.Name())\n\tdefer f2.Close()\n\n\tf1.Write(b1)\n\tf2.Write(b2)\n\n\tdata, err = exec.Command(\"diff\", \"--label=old/\"+path, \"--label=new/\"+path, \"-u\", f1.Name(), f2.Name()).CombinedOutput()\n\tif len(data) > 0 {\n\t\t// diff exits with a non-zero status when the files don't match.\n\t\t// Ignore that failure as long as we get output.\n\t\terr = nil\n\t}\n\treturn\n}\n",
+        "returncode": 0,
+        "timestamp": 1770901532.142421,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_aa54ccec92c3466291626ed9",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "I found the issue. Looking at the code in `/testbed/internal/command/fmt.go`:\n\n1. There's a variable `fmtSupportedExts` that lists supported extensions:\n```go\nvar fmtSupportedExts = []string{\n    \".tf\",\n    \".tfvars\",\n    \".tftest.hcl\",\n}\n```\n\n2. The error message \"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\" is hardcoded and needs to be updated too.\n\n3. The `processDir` function also has a check for file extensions.\n\nLooking at the code, I need to:\n1. Add `.tfmock.hcl` to the `fmtSupportedExts` slice\n2. Update the error message to include `.tfmock.hcl`\n3. Update the `processDir` function to also check for `.tfmock.hcl` files\n\nLet me also check the `processDir` function to see what it does:",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_61c1b9293ea749fba7f9eb48",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"grep -n \\\"tfmock\\\" /testbed -r --include=\\\"*.go\\\" | head -30\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "I found the issue. Looking at the code in `/testbed/internal/command/fmt.go`:\n\n1. There's a variable `fmtSupportedExts` that lists supported extensions:\n```go\nvar fmtSupportedExts = []string{\n    \".tf\",\n    \".tfvars\",\n    \".tftest.hcl\",\n}\n```\n\n2. The error message \"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\" is hardcoded and needs to be updated too.\n\n3. The `processDir` function also has a check for file extensions.\n\nLooking at the code, I need to:\n1. Add `.tfmock.hcl` to the `fmtSupportedExts` slice\n2. Update the error message to include `.tfmock.hcl`\n3. Update the `processDir` function to also check for `.tfmock.hcl` files\n\nLet me also check the `processDir` function to see what it does:"
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "grep -n \"tfmock\" /testbed -r --include=\"*.go\" | head -30",
+            "tool_call_id": "call_61c1b9293ea749fba7f9eb48"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901532-5mv5xfER2NcS7HCKnS3m",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901532,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "I found the issue. Looking at the code in `/testbed/internal/command/fmt.go`:\n\n1. There's a variable `fmtSupportedExts` that lists supported extensions:\n```go\nvar fmtSupportedExts = []string{\n    \".tf\",\n    \".tfvars\",\n    \".tftest.hcl\",\n}\n```\n\n2. The error message \"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\" is hardcoded and needs to be updated too.\n\n3. The `processDir` function also has a check for file extensions.\n\nLooking at the code, I need to:\n1. Add `.tfmock.hcl` to the `fmtSupportedExts` slice\n2. Update the error message to include `.tfmock.hcl`\n3. Update the `processDir` function to also check for `.tfmock.hcl` files\n\nLet me also check the `processDir` function to see what it does:",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_61c1b9293ea749fba7f9eb48",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"grep -n \\\"tfmock\\\" /testbed -r --include=\\\"*.go\\\" | head -30\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "I found the issue. Looking at the code in `/testbed/internal/command/fmt.go`:\n\n1. There's a variable `fmtSupportedExts` that lists supported extensions:\n```go\nvar fmtSupportedExts = []string{\n    \".tf\",\n    \".tfvars\",\n    \".tftest.hcl\",\n}\n```\n\n2. The error message \"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\" is hardcoded and needs to be updated too.\n\n3. The `processDir` function also has a check for file extensions.\n\nLooking at the code, I need to:\n1. Add `.tfmock.hcl` to the `fmtSupportedExts` slice\n2. Update the error message to include `.tfmock.hcl`\n3. Update the `processDir` function to also check for `.tfmock.hcl` files\n\nLet me also check the `processDir` function to see what it does:"
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 4984,
+            "completion_tokens": 235,
+            "total_tokens": 5219,
+            "cost": 0.0056336,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 128,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0056336,
+              "upstream_inference_prompt_cost": 0.0048816,
+              "upstream_inference_completions_cost": 0.000752
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 198,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0056336,
+        "timestamp": 1770901541.7832747
+      }
+    },
+    {
+      "content": "/testbed/internal/configs/config_build.go:355:\t// set of .tfmock.hcl files that contain mock data that can be consumed by\n/testbed/internal/configs/parser_config_dir.go:103:\t\tif !(strings.HasSuffix(name, \".tfmock.hcl\") || strings.HasSuffix(name, \".tfmock.json\")) {\n[exit code 0]",
+      "extra": {
+        "raw_output": "/testbed/internal/configs/config_build.go:355:\t// set of .tfmock.hcl files that contain mock data that can be consumed by\n/testbed/internal/configs/parser_config_dir.go:103:\t\tif !(strings.HasSuffix(name, \".tfmock.hcl\") || strings.HasSuffix(name, \".tfmock.json\")) {\n",
+        "returncode": 0,
+        "timestamp": 1770901541.8776677,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_61c1b9293ea749fba7f9eb48",
+      "role": "tool"
+    },
+    {
+      "role": "user",
+      "content": "Tool call error. Every response needs to use the 'bash' tool at least once to execute commands.\n\nCall the bash tool with your command as the argument:\n- Tool: bash\n- Arguments: {\"command\": \"your_command_here\"}\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that).",
+      "extra": {
+        "interrupt_type": "FormatError"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Let me continue searching for how `.tfmock.hcl` files are handled in the codebase to understand the pattern better.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_bc36c256194f44dcadc1c911",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"grep -rn \\\"\\\\.tfmock\\\" /testbed --include=\\\"*.go\\\" | head -50\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Let me continue searching for how `.tfmock.hcl` files are handled in the codebase to understand the pattern better."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "grep -rn \"\\.tfmock\" /testbed --include=\"*.go\" | head -50",
+            "tool_call_id": "call_bc36c256194f44dcadc1c911"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901563-QiG6tm6ITIxYrxEXXv2x",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901563,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Let me continue searching for how `.tfmock.hcl` files are handled in the codebase to understand the pattern better.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_bc36c256194f44dcadc1c911",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"grep -rn \\\"\\\\.tfmock\\\" /testbed --include=\\\"*.go\\\" | head -50\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Let me continue searching for how `.tfmock.hcl` files are handled in the codebase to understand the pattern better."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 4997,
+            "completion_tokens": 56,
+            "total_tokens": 5053,
+            "cost": 0.004101,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 1344,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.004101,
+              "upstream_inference_prompt_cost": 0.0039218,
+              "upstream_inference_completions_cost": 0.0001792
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 29,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.004101,
+        "timestamp": 1770901571.1324606
+      }
+    },
+    {
+      "content": "/testbed/internal/configs/config_build.go:355:\t// set of .tfmock.hcl files that contain mock data that can be consumed by\n/testbed/internal/configs/parser_config_dir.go:103:\t\tif !(strings.HasSuffix(name, \".tfmock.hcl\") || strings.HasSuffix(name, \".tfmock.json\")) {\n[exit code 0]",
+      "extra": {
+        "raw_output": "/testbed/internal/configs/config_build.go:355:\t// set of .tfmock.hcl files that contain mock data that can be consumed by\n/testbed/internal/configs/parser_config_dir.go:103:\t\tif !(strings.HasSuffix(name, \".tfmock.hcl\") || strings.HasSuffix(name, \".tfmock.json\")) {\n",
+        "returncode": 0,
+        "timestamp": 1770901571.3769429,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_bc36c256194f44dcadc1c911",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Now I understand the issue. Looking at the code in `/testbed/internal/command/fmt.go`:\n\n1. There's a variable `fmtSupportedExts` that defines which file extensions can be formatted:\n```go\nvar fmtSupportedExts = []string{\n    \".tf\",\n    \".tfvars\",\n    \".tftest.hcl\",\n}\n```\n\n2. When a file doesn't match these extensions, an error message is returned:\n```go\ndiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\"))\n```\n\n3. From the PR description, `.tfmock.hcl` files are used for Terraform 1.7 mocks feature and should be supported by `terraform fmt`.\n\n4. I found that `.tfmock.hcl` and `.tfmock.json` are recognized in the config parsing code.\n\nI need to:\n1. Add `.tfmock.hcl` to the `fmtSupportedExts` list\n2. Update the error message to include `.tfmock.hcl`\n3. Update the Help text to mention `.tfmock.hcl` files\n\nLet me make these changes.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_c761320f57c34e17a4c70ea8",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cat /testbed/internal/configs/parser_config_dir.go | head -120\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Now I understand the issue. Looking at the code in `/testbed/internal/command/fmt.go`:\n\n1. There's a variable `fmtSupportedExts` that defines which file extensions can be formatted:\n```go\nvar fmtSupportedExts = []string{\n    \".tf\",\n    \".tfvars\",\n    \".tftest.hcl\",\n}\n```\n\n2. When a file doesn't match these extensions, an error message is returned:\n```go\ndiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\"))\n```\n\n3. From the PR description, `.tfmock.hcl` files are used for Terraform 1.7 mocks feature and should be supported by `terraform fmt`.\n\n4. I found that `.tfmock.hcl` and `.tfmock.json` are recognized in the config parsing code.\n\nI need to:\n1. Add `.tfmock.hcl` to the `fmtSupportedExts` list\n2. Update the error message to include `.tfmock.hcl`\n3. Update the Help text to mention `.tfmock.hcl` files\n\nLet me make these changes."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cat /testbed/internal/configs/parser_config_dir.go | head -120",
+            "tool_call_id": "call_c761320f57c34e17a4c70ea8"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901571-HLsBsV0dU3PPBqjBAw29",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901571,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Now I understand the issue. Looking at the code in `/testbed/internal/command/fmt.go`:\n\n1. There's a variable `fmtSupportedExts` that defines which file extensions can be formatted:\n```go\nvar fmtSupportedExts = []string{\n    \".tf\",\n    \".tfvars\",\n    \".tftest.hcl\",\n}\n```\n\n2. When a file doesn't match these extensions, an error message is returned:\n```go\ndiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\"))\n```\n\n3. From the PR description, `.tfmock.hcl` files are used for Terraform 1.7 mocks feature and should be supported by `terraform fmt`.\n\n4. I found that `.tfmock.hcl` and `.tfmock.json` are recognized in the config parsing code.\n\nI need to:\n1. Add `.tfmock.hcl` to the `fmtSupportedExts` list\n2. Update the error message to include `.tfmock.hcl`\n3. Update the Help text to mention `.tfmock.hcl` files\n\nLet me make these changes.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_c761320f57c34e17a4c70ea8",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"cat /testbed/internal/configs/parser_config_dir.go | head -120\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Now I understand the issue. Looking at the code in `/testbed/internal/command/fmt.go`:\n\n1. There's a variable `fmtSupportedExts` that defines which file extensions can be formatted:\n```go\nvar fmtSupportedExts = []string{\n    \".tf\",\n    \".tfvars\",\n    \".tftest.hcl\",\n}\n```\n\n2. When a file doesn't match these extensions, an error message is returned:\n```go\ndiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\"))\n```\n\n3. From the PR description, `.tfmock.hcl` files are used for Terraform 1.7 mocks feature and should be supported by `terraform fmt`.\n\n4. I found that `.tfmock.hcl` and `.tfmock.json` are recognized in the config parsing code.\n\nI need to:\n1. Add `.tfmock.hcl` to the `fmtSupportedExts` list\n2. Update the error message to include `.tfmock.hcl`\n3. Update the Help text to mention `.tfmock.hcl` files\n\nLet me make these changes."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 5133,
+            "completion_tokens": 272,
+            "total_tokens": 5405,
+            "cost": 0.005901,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 128,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.005901,
+              "upstream_inference_prompt_cost": 0.0050306,
+              "upstream_inference_completions_cost": 0.0008704
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 244,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.005901,
+        "timestamp": 1770901583.0479357
+      }
+    },
+    {
+      "content": "// Copyright (c) HashiCorp, Inc.\n// SPDX-License-Identifier: BUSL-1.1\n\npackage configs\n\nimport (\n\t\"fmt\"\n\t\"os\"\n\t\"path\"\n\t\"path/filepath\"\n\t\"strings\"\n\n\t\"github.com/hashicorp/hcl/v2\"\n)\n\nconst (\n\tDefaultTestDirectory = \"tests\"\n)\n\n// LoadConfigDir reads the .tf and .tf.json files in the given directory\n// as config files (using LoadConfigFile) and then combines these files into\n// a single Module.\n//\n// If this method returns nil, that indicates that the given directory does not\n// exist at all or could not be opened for some reason. Callers may wish to\n// detect this case and ignore the returned diagnostics so that they can\n// produce a more context-aware error message in that case.\n//\n// If this method returns a non-nil module while error diagnostics are returned\n// then the module may be incomplete but can be used carefully for static\n// analysis.\n//\n// This file does not consider a directory with no files to be an error, and\n// will simply return an empty module in that case. Callers should first call\n// Parser.IsConfigDir if they wish to recognize that situation.\n//\n// .tf files are parsed using the HCL native syntax while .tf.json files are\n// parsed using the HCL JSON syntax.\nfunc (p *Parser) LoadConfigDir(path string) (*Module, hcl.Diagnostics) {\n\tprimaryPaths, overridePaths, _, diags := p.dirFiles(path, \"\")\n\tif diags.HasErrors() {\n\t\treturn nil, diags\n\t}\n\n\tprimary, fDiags := p.loadFiles(primaryPaths, false)\n\tdiags = append(diags, fDiags...)\n\toverride, fDiags := p.loadFiles(overridePaths, true)\n\tdiags = append(diags, fDiags...)\n\n\tmod, modDiags := NewModule(primary, override)\n\tdiags = append(diags, modDiags...)\n\n\tmod.SourceDir = path\n\n\treturn mod, diags\n}\n\n// LoadConfigDirWithTests matches LoadConfigDir, but the return Module also\n// contains any relevant .tftest.hcl files.\nfunc (p *Parser) LoadConfigDirWithTests(path string, testDirectory string) (*Module, hcl.Diagnostics) {\n\tprimaryPaths, overridePaths, testPaths, diags := p.dirFiles(path, testDirectory)\n\tif diags.HasErrors() {\n\t\treturn nil, diags\n\t}\n\n\tprimary, fDiags := p.loadFiles(primaryPaths, false)\n\tdiags = append(diags, fDiags...)\n\toverride, fDiags := p.loadFiles(overridePaths, true)\n\tdiags = append(diags, fDiags...)\n\ttests, fDiags := p.loadTestFiles(path, testPaths)\n\tdiags = append(diags, fDiags...)\n\n\tmod, modDiags := NewModuleWithTests(primary, override, tests)\n\tdiags = append(diags, modDiags...)\n\n\tmod.SourceDir = path\n\n\treturn mod, diags\n}\n\nfunc (p *Parser) LoadMockDataDir(dir string, source hcl.Range) (*MockData, hcl.Diagnostics) {\n\tvar diags hcl.Diagnostics\n\n\tinfos, err := p.fs.ReadDir(dir)\n\tif err != nil {\n\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\tSeverity: hcl.DiagError,\n\t\t\tSummary:  \"Failed to read mock data directory\",\n\t\t\tDetail:   fmt.Sprintf(\"Mock data directory %s does not exist or cannot be read.\", dir),\n\t\t\tSubject:  source.Ptr(),\n\t\t})\n\t\treturn nil, diags\n\t}\n\n\tvar files []string\n\tfor _, info := range infos {\n\t\tif info.IsDir() {\n\t\t\t// We only care about terraform configuration files.\n\t\t\tcontinue\n\t\t}\n\n\t\tname := info.Name()\n\t\tif !(strings.HasSuffix(name, \".tfmock.hcl\") || strings.HasSuffix(name, \".tfmock.json\")) {\n\t\t\tcontinue\n\t\t}\n\n\t\tif IsIgnoredFile(name) {\n\t\t\tcontinue\n\t\t}\n\n\t\tfiles = append(files, filepath.Join(dir, name))\n\t}\n\n\tvar data *MockData\n\tfor _, file := range files {\n\t\tcurrent, currentDiags := p.LoadMockDataFile(file)\n\t\tdiags = append(diags, currentDiags...)\n\t\tif data != nil {\n\t\t\tdiags = append(diags, data.Merge(current, false)...)\n\t\t\tcontinue\n[exit code 0]",
+      "extra": {
+        "raw_output": "// Copyright (c) HashiCorp, Inc.\n// SPDX-License-Identifier: BUSL-1.1\n\npackage configs\n\nimport (\n\t\"fmt\"\n\t\"os\"\n\t\"path\"\n\t\"path/filepath\"\n\t\"strings\"\n\n\t\"github.com/hashicorp/hcl/v2\"\n)\n\nconst (\n\tDefaultTestDirectory = \"tests\"\n)\n\n// LoadConfigDir reads the .tf and .tf.json files in the given directory\n// as config files (using LoadConfigFile) and then combines these files into\n// a single Module.\n//\n// If this method returns nil, that indicates that the given directory does not\n// exist at all or could not be opened for some reason. Callers may wish to\n// detect this case and ignore the returned diagnostics so that they can\n// produce a more context-aware error message in that case.\n//\n// If this method returns a non-nil module while error diagnostics are returned\n// then the module may be incomplete but can be used carefully for static\n// analysis.\n//\n// This file does not consider a directory with no files to be an error, and\n// will simply return an empty module in that case. Callers should first call\n// Parser.IsConfigDir if they wish to recognize that situation.\n//\n// .tf files are parsed using the HCL native syntax while .tf.json files are\n// parsed using the HCL JSON syntax.\nfunc (p *Parser) LoadConfigDir(path string) (*Module, hcl.Diagnostics) {\n\tprimaryPaths, overridePaths, _, diags := p.dirFiles(path, \"\")\n\tif diags.HasErrors() {\n\t\treturn nil, diags\n\t}\n\n\tprimary, fDiags := p.loadFiles(primaryPaths, false)\n\tdiags = append(diags, fDiags...)\n\toverride, fDiags := p.loadFiles(overridePaths, true)\n\tdiags = append(diags, fDiags...)\n\n\tmod, modDiags := NewModule(primary, override)\n\tdiags = append(diags, modDiags...)\n\n\tmod.SourceDir = path\n\n\treturn mod, diags\n}\n\n// LoadConfigDirWithTests matches LoadConfigDir, but the return Module also\n// contains any relevant .tftest.hcl files.\nfunc (p *Parser) LoadConfigDirWithTests(path string, testDirectory string) (*Module, hcl.Diagnostics) {\n\tprimaryPaths, overridePaths, testPaths, diags := p.dirFiles(path, testDirectory)\n\tif diags.HasErrors() {\n\t\treturn nil, diags\n\t}\n\n\tprimary, fDiags := p.loadFiles(primaryPaths, false)\n\tdiags = append(diags, fDiags...)\n\toverride, fDiags := p.loadFiles(overridePaths, true)\n\tdiags = append(diags, fDiags...)\n\ttests, fDiags := p.loadTestFiles(path, testPaths)\n\tdiags = append(diags, fDiags...)\n\n\tmod, modDiags := NewModuleWithTests(primary, override, tests)\n\tdiags = append(diags, modDiags...)\n\n\tmod.SourceDir = path\n\n\treturn mod, diags\n}\n\nfunc (p *Parser) LoadMockDataDir(dir string, source hcl.Range) (*MockData, hcl.Diagnostics) {\n\tvar diags hcl.Diagnostics\n\n\tinfos, err := p.fs.ReadDir(dir)\n\tif err != nil {\n\t\tdiags = append(diags, &hcl.Diagnostic{\n\t\t\tSeverity: hcl.DiagError,\n\t\t\tSummary:  \"Failed to read mock data directory\",\n\t\t\tDetail:   fmt.Sprintf(\"Mock data directory %s does not exist or cannot be read.\", dir),\n\t\t\tSubject:  source.Ptr(),\n\t\t})\n\t\treturn nil, diags\n\t}\n\n\tvar files []string\n\tfor _, info := range infos {\n\t\tif info.IsDir() {\n\t\t\t// We only care about terraform configuration files.\n\t\t\tcontinue\n\t\t}\n\n\t\tname := info.Name()\n\t\tif !(strings.HasSuffix(name, \".tfmock.hcl\") || strings.HasSuffix(name, \".tfmock.json\")) {\n\t\t\tcontinue\n\t\t}\n\n\t\tif IsIgnoredFile(name) {\n\t\t\tcontinue\n\t\t}\n\n\t\tfiles = append(files, filepath.Join(dir, name))\n\t}\n\n\tvar data *MockData\n\tfor _, file := range files {\n\t\tcurrent, currentDiags := p.LoadMockDataFile(file)\n\t\tdiags = append(diags, currentDiags...)\n\t\tif data != nil {\n\t\t\tdiags = append(diags, data.Merge(current, false)...)\n\t\t\tcontinue\n",
+        "returncode": 0,
+        "timestamp": 1770901583.0951326,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_c761320f57c34e17a4c70ea8",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Now I understand the codebase. The `.tfmock.hcl` files are recognized by the parser but not by the `fmt` command. I need to add `.tfmock.hcl` to the `fmtSupportedExts` list in `/testbed/internal/command/fmt.go`.\n\nLet me also check if there's a `.tfmock.json` variant that needs to be considered (based on the parser code I saw). Looking at the Help text in fmt.go, it mentions that JSON files are not modified, so I should just add `.tfmock.hcl`.\n\nLet me make the necessary changes to fix this issue.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_2092243c5afe48b5a2ba0059",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"grep -n \\\"fmtSupportedExts\\\\|Only .tf\\\" /testbed/internal/command/fmt.go\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Now I understand the codebase. The `.tfmock.hcl` files are recognized by the parser but not by the `fmt` command. I need to add `.tfmock.hcl` to the `fmtSupportedExts` list in `/testbed/internal/command/fmt.go`.\n\nLet me also check if there's a `.tfmock.json` variant that needs to be considered (based on the parser code I saw). Looking at the Help text in fmt.go, it mentions that JSON files are not modified, so I should just add `.tfmock.hcl`.\n\nLet me make the necessary changes to fix this issue."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "grep -n \"fmtSupportedExts\\|Only .tf\" /testbed/internal/command/fmt.go",
+            "tool_call_id": "call_2092243c5afe48b5a2ba0059"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901583-IRTddEKZYLMdTHKDrB6T",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901583,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Now I understand the codebase. The `.tfmock.hcl` files are recognized by the parser but not by the `fmt` command. I need to add `.tfmock.hcl` to the `fmtSupportedExts` list in `/testbed/internal/command/fmt.go`.\n\nLet me also check if there's a `.tfmock.json` variant that needs to be considered (based on the parser code I saw). Looking at the Help text in fmt.go, it mentions that JSON files are not modified, so I should just add `.tfmock.hcl`.\n\nLet me make the necessary changes to fix this issue.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_2092243c5afe48b5a2ba0059",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"grep -n \\\"fmtSupportedExts\\\\|Only .tf\\\" /testbed/internal/command/fmt.go\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Now I understand the codebase. The `.tfmock.hcl` files are recognized by the parser but not by the `fmt` command. I need to add `.tfmock.hcl` to the `fmtSupportedExts` list in `/testbed/internal/command/fmt.go`.\n\nLet me also check if there's a `.tfmock.json` variant that needs to be considered (based on the parser code I saw). Looking at the Help text in fmt.go, it mentions that JSON files are not modified, so I should just add `.tfmock.hcl`.\n\nLet me make the necessary changes to fix this issue."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 6354,
+            "completion_tokens": 158,
+            "total_tokens": 6512,
+            "cost": 0.002866,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 4992,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.002866,
+              "upstream_inference_prompt_cost": 0.0023604,
+              "upstream_inference_completions_cost": 0.0005056
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 128,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.002866,
+        "timestamp": 1770901594.9568856
+      }
+    },
+    {
+      "content": "31:\tfmtSupportedExts = []string{\n139:\t\t\tfor _, ext := range fmtSupportedExts {\n162:\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\"))\n265:\t\tfor _, ext := range fmtSupportedExts {\n[exit code 0]",
+      "extra": {
+        "raw_output": "31:\tfmtSupportedExts = []string{\n139:\t\t\tfor _, ext := range fmtSupportedExts {\n162:\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\"))\n265:\t\tfor _, ext := range fmtSupportedExts {\n",
+        "returncode": 0,
+        "timestamp": 1770901594.9984918,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_2092243c5afe48b5a2ba0059",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Now I can see the exact locations where changes need to be made:\n\n1. Line 31-35: Add `.tfmock.hcl` to `fmtSupportedExts` \n2. Line 162: Update the error message to include `.tfmock.hcl`\n3. Also need to update the Help text which mentions supported file types\n\nLet me make these changes.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_1a123d9c9af8495eb12348cf",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sed -n '28,40p' /testbed/internal/command/fmt.go\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Now I can see the exact locations where changes need to be made:\n\n1. Line 31-35: Add `.tfmock.hcl` to `fmtSupportedExts` \n2. Line 162: Update the error message to include `.tfmock.hcl`\n3. Also need to update the Help text which mentions supported file types\n\nLet me make these changes."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "sed -n '28,40p' /testbed/internal/command/fmt.go",
+            "tool_call_id": "call_1a123d9c9af8495eb12348cf"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901595-v3tarW6kZZjETDUP1z06",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901595,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Now I can see the exact locations where changes need to be made:\n\n1. Line 31-35: Add `.tfmock.hcl` to `fmtSupportedExts` \n2. Line 162: Update the error message to include `.tfmock.hcl`\n3. Also need to update the Help text which mentions supported file types\n\nLet me make these changes.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_1a123d9c9af8495eb12348cf",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"sed -n '28,40p' /testbed/internal/command/fmt.go\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Now I can see the exact locations where changes need to be made:\n\n1. Line 31-35: Add `.tfmock.hcl` to `fmtSupportedExts` \n2. Line 162: Update the error message to include `.tfmock.hcl`\n3. Also need to update the Help text which mentions supported file types\n\nLet me make these changes."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 6596,
+            "completion_tokens": 103,
+            "total_tokens": 6699,
+            "cost": 0.0069256,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0069256,
+              "upstream_inference_prompt_cost": 0.006596,
+              "upstream_inference_completions_cost": 0.0003296
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 76,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0069256,
+        "timestamp": 1770901603.37432
+      }
+    },
+    {
+      "content": ")\n\nvar (\n\tfmtSupportedExts = []string{\n\t\t\".tf\",\n\t\t\".tfvars\",\n\t\t\".tftest.hcl\",\n\t}\n)\n\n// FmtCommand is a Command implementation that rewrites Terraform config\n// files to a canonical format and style.\ntype FmtCommand struct {\n[exit code 0]",
+      "extra": {
+        "raw_output": ")\n\nvar (\n\tfmtSupportedExts = []string{\n\t\t\".tf\",\n\t\t\".tfvars\",\n\t\t\".tftest.hcl\",\n\t}\n)\n\n// FmtCommand is a Command implementation that rewrites Terraform config\n// files to a canonical format and style.\ntype FmtCommand struct {\n",
+        "returncode": 0,
+        "timestamp": 1770901603.4230886,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_1a123d9c9af8495eb12348cf",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "I need to:\n1. Add `.tfmock.hcl` to the `fmtSupportedExts` slice\n2. Update the error message to include `.tfmock.hcl`\n3. Update the Help text\n\nLet me make these edits using sed.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_bf5f2d33bc4e42728f0fd81b",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sed -i 's/\\\\t\\\\t\\\"\\\\.tftest\\\\.hcl\\\",/\\\\t\\\\t\\\".tftest.hcl\\\",\\\\n\\\\t\\\\t\\\".tfmock.hcl\\\",/' /testbed/internal/command/fmt.go\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "I need to:\n1. Add `.tfmock.hcl` to the `fmtSupportedExts` slice\n2. Update the error message to include `.tfmock.hcl`\n3. Update the Help text\n\nLet me make these edits using sed."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "sed -i 's/\\t\\t\"\\.tftest\\.hcl\",/\\t\\t\".tftest.hcl\",\\n\\t\\t\".tfmock.hcl\",/' /testbed/internal/command/fmt.go",
+            "tool_call_id": "call_bf5f2d33bc4e42728f0fd81b"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901603-N0o8ecWihO26hJMBWGpO",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901603,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "I need to:\n1. Add `.tfmock.hcl` to the `fmtSupportedExts` slice\n2. Update the error message to include `.tfmock.hcl`\n3. Update the Help text\n\nLet me make these edits using sed.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_bf5f2d33bc4e42728f0fd81b",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"sed -i 's/\\\\t\\\\t\\\"\\\\.tftest\\\\.hcl\\\",/\\\\t\\\\t\\\".tftest.hcl\\\",\\\\n\\\\t\\\\t\\\".tfmock.hcl\\\",/' /testbed/internal/command/fmt.go\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "I need to:\n1. Add `.tfmock.hcl` to the `fmtSupportedExts` slice\n2. Update the error message to include `.tfmock.hcl`\n3. Update the Help text\n\nLet me make these edits using sed."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 6773,
+            "completion_tokens": 108,
+            "total_tokens": 6881,
+            "cost": 0.0060434,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 1344,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0060434,
+              "upstream_inference_prompt_cost": 0.0056978,
+              "upstream_inference_completions_cost": 0.0003456
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 48,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0060434,
+        "timestamp": 1770901608.1069639
+      }
+    },
+    {
+      "content": "[exit code 0]",
+      "extra": {
+        "raw_output": "",
+        "returncode": 0,
+        "timestamp": 1770901611.48517,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_bf5f2d33bc4e42728f0fd81b",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Now I need to update the error message. Let me check the current error message line.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_3d59443bb4344a578ff18d9a",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"grep -n \\\"Only .tf\\\" /testbed/internal/command/fmt.go\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Now I need to update the error message. Let me check the current error message line."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "grep -n \"Only .tf\" /testbed/internal/command/fmt.go",
+            "tool_call_id": "call_3d59443bb4344a578ff18d9a"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901611-n3SS7EJyGfOnUCxUquqi",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901611,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Now I need to update the error message. Let me check the current error message line.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_3d59443bb4344a578ff18d9a",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"grep -n \\\"Only .tf\\\" /testbed/internal/command/fmt.go\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Now I need to update the error message. Let me check the current error message line."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 6891,
+            "completion_tokens": 44,
+            "total_tokens": 6935,
+            "cost": 0.0017582,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 6592,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0017582,
+              "upstream_inference_prompt_cost": 0.0016174,
+              "upstream_inference_completions_cost": 0.0001408
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 21,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0017582,
+        "timestamp": 1770901616.0990362
+      }
+    },
+    {
+      "content": "163:\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\"))\n[exit code 0]",
+      "extra": {
+        "raw_output": "163:\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\"))\n",
+        "returncode": 0,
+        "timestamp": 1770901616.1631584,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_3d59443bb4344a578ff18d9a",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "I need to update the error message to include `.tfmock.hcl`. Let me use sed to replace the error message.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_2978c041f4e547ff951faf50",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sed -i 's/Only \\\\.tf, \\\\.tfvars, and \\\\.tftest\\\\.hcl files can be processed with terraform fmt/Only .tf, .tfvars, .tftest.hcl, and .tfmock.hcl files can be processed with terraform fmt/' /testbed/internal/command/fmt.go\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "I need to update the error message to include `.tfmock.hcl`. Let me use sed to replace the error message."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "sed -i 's/Only \\.tf, \\.tfvars, and \\.tftest\\.hcl files can be processed with terraform fmt/Only .tf, .tfvars, .tftest.hcl, and .tfmock.hcl files can be processed with terraform fmt/' /testbed/internal/command/fmt.go",
+            "tool_call_id": "call_2978c041f4e547ff951faf50"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901616-DFKNuBcGKSJOL2nTRxcm",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901616,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "I need to update the error message to include `.tfmock.hcl`. Let me use sed to replace the error message.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_2978c041f4e547ff951faf50",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"sed -i 's/Only \\\\.tf, \\\\.tfvars, and \\\\.tftest\\\\.hcl files can be processed with terraform fmt/Only .tf, .tfvars, .tftest.hcl, and .tfmock.hcl files can be processed with terraform fmt/' /testbed/internal/command/fmt.go\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "I need to update the error message to include `.tfmock.hcl`. Let me use sed to replace the error message."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 6982,
+            "completion_tokens": 107,
+            "total_tokens": 7089,
+            "cost": 0.0073244,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0073244,
+              "upstream_inference_prompt_cost": 0.006982,
+              "upstream_inference_completions_cost": 0.0003424
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 27,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0073244,
+        "timestamp": 1770901625.6372373
+      }
+    },
+    {
+      "content": "[exit code 0]",
+      "extra": {
+        "raw_output": "",
+        "returncode": 0,
+        "timestamp": 1770901625.6913366,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_2978c041f4e547ff951faf50",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Now let me also update the Help text to mention `.tfmock.hcl` files.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_3f08e54965af4394b8b100f2",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"grep -n \\\"\\\\.tftest\\\\.hcl\\\" /testbed/internal/command/fmt.go | head -5\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Now let me also update the Help text to mention `.tfmock.hcl` files."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "grep -n \"\\.tftest\\.hcl\" /testbed/internal/command/fmt.go | head -5",
+            "tool_call_id": "call_3f08e54965af4394b8b100f2"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901625-rEAqtll0rnXcdz6DW7w4",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901625,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Now let me also update the Help text to mention `.tfmock.hcl` files.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_3f08e54965af4394b8b100f2",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"grep -n \\\"\\\\.tftest\\\\.hcl\\\" /testbed/internal/command/fmt.go | head -5\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Now let me also update the Help text to mention `.tfmock.hcl` files."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 7099,
+            "completion_tokens": 52,
+            "total_tokens": 7151,
+            "cost": 0.0021966,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 6336,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0021966,
+              "upstream_inference_prompt_cost": 0.0020302,
+              "upstream_inference_completions_cost": 0.0001664
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 17,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0021966,
+        "timestamp": 1770901632.2968574
+      }
+    },
+    {
+      "content": "34:\t\t\".tftest.hcl\",\n163:\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, .tftest.hcl, and .tfmock.hcl files can be processed with terraform fmt\"))\n555:  (.tftest.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n[exit code 0]",
+      "extra": {
+        "raw_output": "34:\t\t\".tftest.hcl\",\n163:\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, .tftest.hcl, and .tfmock.hcl files can be processed with terraform fmt\"))\n555:  (.tftest.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n",
+        "returncode": 0,
+        "timestamp": 1770901632.3468883,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_3f08e54965af4394b8b100f2",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Now I need to update the Help text on line 555 to mention `.tfmock.hcl` files. Let me see more context.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_e3dd7a9c7e5b4d2dbbf01e59",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sed -n '549,565p' /testbed/internal/command/fmt.go\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Now I need to update the Help text on line 555 to mention `.tfmock.hcl` files. Let me see more context."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "sed -n '549,565p' /testbed/internal/command/fmt.go",
+            "tool_call_id": "call_e3dd7a9c7e5b4d2dbbf01e59"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901632-QxcWBjEnjhxVo8L4cO92",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901632,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Now I need to update the Help text on line 555 to mention `.tfmock.hcl` files. Let me see more context.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_e3dd7a9c7e5b4d2dbbf01e59",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"sed -n '549,565p' /testbed/internal/command/fmt.go\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Now I need to update the Help text on line 555 to mention `.tfmock.hcl` files. Let me see more context."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 7242,
+            "completion_tokens": 58,
+            "total_tokens": 7300,
+            "cost": 0.0020516,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 6720,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0020516,
+              "upstream_inference_prompt_cost": 0.001866,
+              "upstream_inference_completions_cost": 0.0001856
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 26,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0020516,
+        "timestamp": 1770901635.2427218
+      }
+    },
+    {
+      "content": "func (c *FmtCommand) Help() string {\n\thelpText := `\nUsage: terraform [global options] fmt [options] [target...]\n\n  Rewrites all Terraform configuration files to a canonical format. All\n  configuration files (.tf), variables files (.tfvars), and testing files \n  (.tftest.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n  .tftest.json) are not modified.\n\n  By default, fmt scans the current directory for configuration files. If you\n  provide a directory for the target argument, then fmt will scan that\n  directory instead. If you provide a file, then fmt will process just that\n  file. If you provide a single dash (\"-\"), then fmt will read from standard\n  input (STDIN).\n\n  The content must be in the Terraform language native syntax; JSON is not\n  supported.\n[exit code 0]",
+      "extra": {
+        "raw_output": "func (c *FmtCommand) Help() string {\n\thelpText := `\nUsage: terraform [global options] fmt [options] [target...]\n\n  Rewrites all Terraform configuration files to a canonical format. All\n  configuration files (.tf), variables files (.tfvars), and testing files \n  (.tftest.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n  .tftest.json) are not modified.\n\n  By default, fmt scans the current directory for configuration files. If you\n  provide a directory for the target argument, then fmt will scan that\n  directory instead. If you provide a file, then fmt will process just that\n  file. If you provide a single dash (\"-\"), then fmt will read from standard\n  input (STDIN).\n\n  The content must be in the Terraform language native syntax; JSON is not\n  supported.\n",
+        "returncode": 0,
+        "timestamp": 1770901635.3010347,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_e3dd7a9c7e5b4d2dbbf01e59",
+      "role": "tool"
+    },
+    {
+      "role": "user",
+      "content": "Tool call error. Every response needs to use the 'bash' tool at least once to execute commands.\n\nCall the bash tool with your command as the argument:\n- Tool: bash\n- Arguments: {\"command\": \"your_command_here\"}\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that).",
+      "extra": {
+        "interrupt_type": "FormatError"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "I need to update the Help text to include .tfmock.hcl files. Let me do that and then verify the changes.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_9cc3b3d1dcbe44749e6550c3",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sed -i 's/configuration files (\\\\.tf), variables files (\\\\.tfvars), and testing files/configuration files (.tf), variables files (.tfvars), testing files/' /testbed/internal/command/fmt.go && sed -i 's/  (\\\\.tftest\\\\.hcl) are updated/  (.tftest.hcl), and mock data files (.tfmock.hcl) are updated/' /testbed/internal/command/fmt.go\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "I need to update the Help text to include .tfmock.hcl files. Let me do that and then verify the changes."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "sed -i 's/configuration files (\\.tf), variables files (\\.tfvars), and testing files/configuration files (.tf), variables files (.tfvars), testing files/' /testbed/internal/command/fmt.go && sed -i 's/  (\\.tftest\\.hcl) are updated/  (.tftest.hcl), and mock data files (.tfmock.hcl) are updated/' /testbed/internal/command/fmt.go",
+            "tool_call_id": "call_9cc3b3d1dcbe44749e6550c3"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901659-5UG7awrUbaXdiSpAUFhA",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901659,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "I need to update the Help text to include .tfmock.hcl files. Let me do that and then verify the changes.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_9cc3b3d1dcbe44749e6550c3",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"sed -i 's/configuration files (\\\\.tf), variables files (\\\\.tfvars), and testing files/configuration files (.tf), variables files (.tfvars), testing files/' /testbed/internal/command/fmt.go && sed -i 's/  (\\\\.tftest\\\\.hcl) are updated/  (.tftest.hcl), and mock data files (.tfmock.hcl) are updated/' /testbed/internal/command/fmt.go\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "I need to update the Help text to include .tfmock.hcl files. Let me do that and then verify the changes."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 6956,
+            "completion_tokens": 128,
+            "total_tokens": 7084,
+            "cost": 0.003372,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 4992,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.003372,
+              "upstream_inference_prompt_cost": 0.0029624,
+              "upstream_inference_completions_cost": 0.0004096
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 26,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.003372,
+        "timestamp": 1770901667.15144
+      }
+    },
+    {
+      "content": "[exit code 0]",
+      "extra": {
+        "raw_output": "",
+        "returncode": 0,
+        "timestamp": 1770901667.2130706,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_9cc3b3d1dcbe44749e6550c3",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Let me check if the Help text was updated correctly.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_712b1dd9c6a04e3282e455c0",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sed -n '549,565p' /testbed/internal/command/fmt.go\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Let me check if the Help text was updated correctly."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "sed -n '549,565p' /testbed/internal/command/fmt.go",
+            "tool_call_id": "call_712b1dd9c6a04e3282e455c0"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901667-zjjupEJvJxKx0LDLItL1",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901667,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Let me check if the Help text was updated correctly.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_712b1dd9c6a04e3282e455c0",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"sed -n '549,565p' /testbed/internal/command/fmt.go\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Let me check if the Help text was updated correctly."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 7094,
+            "completion_tokens": 40,
+            "total_tokens": 7134,
+            "cost": 0.0032284,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 4992,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0032284,
+              "upstream_inference_prompt_cost": 0.0031004,
+              "upstream_inference_completions_cost": 0.000128
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 13,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0032284,
+        "timestamp": 1770901671.8672328
+      }
+    },
+    {
+      "content": "func (c *FmtCommand) Help() string {\n\thelpText := `\nUsage: terraform [global options] fmt [options] [target...]\n\n  Rewrites all Terraform configuration files to a canonical format. All\n  configuration files (.tf), variables files (.tfvars), testing files \n  (.tftest.hcl), and mock data files (.tfmock.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n  .tftest.json) are not modified.\n\n  By default, fmt scans the current directory for configuration files. If you\n  provide a directory for the target argument, then fmt will scan that\n  directory instead. If you provide a file, then fmt will process just that\n  file. If you provide a single dash (\"-\"), then fmt will read from standard\n  input (STDIN).\n\n  The content must be in the Terraform language native syntax; JSON is not\n  supported.\n[exit code 0]",
+      "extra": {
+        "raw_output": "func (c *FmtCommand) Help() string {\n\thelpText := `\nUsage: terraform [global options] fmt [options] [target...]\n\n  Rewrites all Terraform configuration files to a canonical format. All\n  configuration files (.tf), variables files (.tfvars), testing files \n  (.tftest.hcl), and mock data files (.tfmock.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n  .tftest.json) are not modified.\n\n  By default, fmt scans the current directory for configuration files. If you\n  provide a directory for the target argument, then fmt will scan that\n  directory instead. If you provide a file, then fmt will process just that\n  file. If you provide a single dash (\"-\"), then fmt will read from standard\n  input (STDIN).\n\n  The content must be in the Terraform language native syntax; JSON is not\n  supported.\n",
+        "returncode": 0,
+        "timestamp": 1770901671.9244738,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_712b1dd9c6a04e3282e455c0",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Good, the Help text was updated. Now let me check the fmtSupportedExts variable to make sure .tfmock.hcl was added correctly.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_85d7e147f33849639cbb2c5a",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sed -n '28,40p' /testbed/internal/command/fmt.go\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Good, the Help text was updated. Now let me check the fmtSupportedExts variable to make sure .tfmock.hcl was added correctly."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "sed -n '28,40p' /testbed/internal/command/fmt.go",
+            "tool_call_id": "call_85d7e147f33849639cbb2c5a"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901671-iDPuCLR80GlLltSuHR69",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901671,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Good, the Help text was updated. Now let me check the fmtSupportedExts variable to make sure .tfmock.hcl was added correctly.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_85d7e147f33849639cbb2c5a",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"sed -n '28,40p' /testbed/internal/command/fmt.go\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Good, the Help text was updated. Now let me check the fmtSupportedExts variable to make sure .tfmock.hcl was added correctly."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 7341,
+            "completion_tokens": 57,
+            "total_tokens": 7398,
+            "cost": 0.0018914,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 7040,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0018914,
+              "upstream_inference_prompt_cost": 0.001709,
+              "upstream_inference_completions_cost": 0.0001824
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 32,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0018914,
+        "timestamp": 1770901676.8555007
+      }
+    },
+    {
+      "content": ")\n\nvar (\n\tfmtSupportedExts = []string{\n\t\t\".tf\",\n\t\t\".tfvars\",\n\t\t\".tftest.hcl\",\n\t\t\".tfmock.hcl\",\n\t}\n)\n\n// FmtCommand is a Command implementation that rewrites Terraform config\n// files to a canonical format and style.\n[exit code 0]",
+      "extra": {
+        "raw_output": ")\n\nvar (\n\tfmtSupportedExts = []string{\n\t\t\".tf\",\n\t\t\".tfvars\",\n\t\t\".tftest.hcl\",\n\t\t\".tfmock.hcl\",\n\t}\n)\n\n// FmtCommand is a Command implementation that rewrites Terraform config\n// files to a canonical format and style.\n",
+        "returncode": 0,
+        "timestamp": 1770901676.913778,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_85d7e147f33849639cbb2c5a",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Good, .tfmock.hcl was added to the fmtSupportedExts slice. Now let me verify the full changes are correct by looking at the error message and the entire modified section.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_3cb7ad265e54431e9d808b18",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"grep -n \\\"Only .tf\\\" /testbed/internal/command/fmt.go\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Good, .tfmock.hcl was added to the fmtSupportedExts slice. Now let me verify the full changes are correct by looking at the error message and the entire modified section."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "grep -n \"Only .tf\" /testbed/internal/command/fmt.go",
+            "tool_call_id": "call_3cb7ad265e54431e9d808b18"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901676-nVtaROG9O1yLQhfpFlCU",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901676,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Good, .tfmock.hcl was added to the fmtSupportedExts slice. Now let me verify the full changes are correct by looking at the error message and the entire modified section.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_3cb7ad265e54431e9d808b18",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"grep -n \\\"Only .tf\\\" /testbed/internal/command/fmt.go\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Good, .tfmock.hcl was added to the fmtSupportedExts slice. Now let me verify the full changes are correct by looking at the error message and the entire modified section."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 7474,
+            "completion_tokens": 64,
+            "total_tokens": 7538,
+            "cost": 0.0036852,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 4992,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0036852,
+              "upstream_inference_prompt_cost": 0.0034804,
+              "upstream_inference_completions_cost": 0.0002048
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 43,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0036852,
+        "timestamp": 1770901683.1396031
+      }
+    },
+    {
+      "content": "163:\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, .tftest.hcl, and .tfmock.hcl files can be processed with terraform fmt\"))\n[exit code 0]",
+      "extra": {
+        "raw_output": "163:\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, .tftest.hcl, and .tfmock.hcl files can be processed with terraform fmt\"))\n",
+        "returncode": 0,
+        "timestamp": 1770901683.1955807,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_3cb7ad265e54431e9d808b18",
+      "role": "tool"
+    },
+    {
+      "role": "user",
+      "content": "Tool call error. Every response needs to use the 'bash' tool at least once to execute commands.\n\nCall the bash tool with your command as the argument:\n- Tool: bash\n- Arguments: {\"command\": \"your_command_here\"}\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that).",
+      "extra": {
+        "interrupt_type": "FormatError"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Let me verify my changes work by building terraform and testing the fmt command with a .tfmock.hcl file.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_9659a8c43c6344bd96f78461",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd /testbed && go build -o terraform . 2>&1 | head -20\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Let me verify my changes work by building terraform and testing the fmt command with a .tfmock.hcl file."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cd /testbed && go build -o terraform . 2>&1 | head -20",
+            "tool_call_id": "call_9659a8c43c6344bd96f78461"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901707-NwsMB5LDWQTAuWOLxz4m",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901707,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Let me verify my changes work by building terraform and testing the fmt command with a .tfmock.hcl file.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_9659a8c43c6344bd96f78461",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"cd /testbed && go build -o terraform . 2>&1 | head -20\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Let me verify my changes work by building terraform and testing the fmt command with a .tfmock.hcl file."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 7565,
+            "completion_tokens": 54,
+            "total_tokens": 7619,
+            "cost": 0.0037442,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 4992,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0037442,
+              "upstream_inference_prompt_cost": 0.0035714,
+              "upstream_inference_completions_cost": 0.0001728
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 26,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0037442,
+        "timestamp": 1770901714.8657494
+      }
+    },
+    {
+      "content": "go: downloading go.opentelemetry.io/contrib/exporters/autoexport v0.45.0\ngo: downloading github.com/mattn/go-shellwords v1.0.4\ngo: downloading github.com/apparentlymart/go-userdirs v0.0.0-20200915174352-b0c018a67c13\ngo: downloading github.com/hashicorp/go-checkpoint v0.5.0\ngo: downloading go.opentelemetry.io/otel/sdk v1.20.0\ngo: downloading go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.46.0\ngo: downloading go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v1.19.0\ngo: downloading go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp v1.19.0\ngo: downloading go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.19.0\ngo: downloading go.opentelemetry.io/proto/otlp v1.0.0\ngo: downloading github.com/cenkalti/backoff/v4 v4.2.1\ngo: downloading github.com/grpc-ecosystem/grpc-gateway/v2 v2.16.0\n[exit code 0]",
+      "extra": {
+        "raw_output": "go: downloading go.opentelemetry.io/contrib/exporters/autoexport v0.45.0\ngo: downloading github.com/mattn/go-shellwords v1.0.4\ngo: downloading github.com/apparentlymart/go-userdirs v0.0.0-20200915174352-b0c018a67c13\ngo: downloading github.com/hashicorp/go-checkpoint v0.5.0\ngo: downloading go.opentelemetry.io/otel/sdk v1.20.0\ngo: downloading go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.46.0\ngo: downloading go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v1.19.0\ngo: downloading go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp v1.19.0\ngo: downloading go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.19.0\ngo: downloading go.opentelemetry.io/proto/otlp v1.0.0\ngo: downloading github.com/cenkalti/backoff/v4 v4.2.1\ngo: downloading github.com/grpc-ecosystem/grpc-gateway/v2 v2.16.0\n",
+        "returncode": 0,
+        "timestamp": 1770901746.2840326,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_9659a8c43c6344bd96f78461",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Let me wait for the build to complete and then test it.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_fee53c3c1af74274b59a08ca",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd /testbed && ls -la terraform\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Let me wait for the build to complete and then test it."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cd /testbed && ls -la terraform",
+            "tool_call_id": "call_fee53c3c1af74274b59a08ca"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901746-o0VC2DQblksZouePtzZa",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901746,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Let me wait for the build to complete and then test it.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_fee53c3c1af74274b59a08ca",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"cd /testbed && ls -la terraform\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Let me wait for the build to complete and then test it."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 7920,
+            "completion_tokens": 33,
+            "total_tokens": 7953,
+            "cost": 0.002496,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 6912,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.002496,
+              "upstream_inference_prompt_cost": 0.0023904,
+              "upstream_inference_completions_cost": 0.0001056
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 14,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.002496,
+        "timestamp": 1770901751.0336525
+      }
+    },
+    {
+      "content": "-rwxr-xr-x 1 root root 119477441 Feb 12 13:09 terraform\n[exit code 0]",
+      "extra": {
+        "raw_output": "-rwxr-xr-x 1 root root 119477441 Feb 12 13:09 terraform\n",
+        "returncode": 0,
+        "timestamp": 1770901751.0929368,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_fee53c3c1af74274b59a08ca",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Build succeeded. Now let me test the fmt command with a .tfmock.hcl file.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_27f330b09098407f9511ba7d",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"mkdir -p /tmp/test_mock && echo 'mock_data \\\"test\\\" {\\n  field = \\\"value\\\"\\n}' > /tmp/test_mock/test.tfmock.hcl && cd /tmp/test_mock && /testbed/terraform fmt test.tfmock.hcl && echo \\\"SUCCESS: File was formatted\\\"\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Build succeeded. Now let me test the fmt command with a .tfmock.hcl file."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "mkdir -p /tmp/test_mock && echo 'mock_data \"test\" {\n  field = \"value\"\n}' > /tmp/test_mock/test.tfmock.hcl && cd /tmp/test_mock && /testbed/terraform fmt test.tfmock.hcl && echo \"SUCCESS: File was formatted\"",
+            "tool_call_id": "call_27f330b09098407f9511ba7d"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901751-ca8puArH0uy6HRyK4qqt",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901751,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Build succeeded. Now let me test the fmt command with a .tfmock.hcl file.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_27f330b09098407f9511ba7d",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"mkdir -p /tmp/test_mock && echo 'mock_data \\\"test\\\" {\\n  field = \\\"value\\\"\\n}' > /tmp/test_mock/test.tfmock.hcl && cd /tmp/test_mock && /testbed/terraform fmt test.tfmock.hcl && echo \\\"SUCCESS: File was formatted\\\"\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Build succeeded. Now let me test the fmt command with a .tfmock.hcl file."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 7989,
+            "completion_tokens": 89,
+            "total_tokens": 8078,
+            "cost": 0.0027442,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 6912,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0027442,
+              "upstream_inference_prompt_cost": 0.0024594,
+              "upstream_inference_completions_cost": 0.0002848
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 19,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0027442,
+        "timestamp": 1770901758.4980564
+      }
+    },
+    {
+      "content": "SUCCESS: File was formatted\n[exit code 0]",
+      "extra": {
+        "raw_output": "SUCCESS: File was formatted\n",
+        "returncode": 0,
+        "timestamp": 1770901758.9073808,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_27f330b09098407f9511ba7d",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "The test shows that .tfmock.hcl files are now processed by terraform fmt. Let me also test that the error message appears correctly when passing an unsupported extension.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_65c5fd89d8e74f47bb6ee2e7",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd /tmp/test_mock && echo 'test' > unsupported.txt && /testbed/terraform fmt unsupported.txt 2>&1\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "The test shows that .tfmock.hcl files are now processed by terraform fmt. Let me also test that the error message appears correctly when passing an unsupported extension."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cd /tmp/test_mock && echo 'test' > unsupported.txt && /testbed/terraform fmt unsupported.txt 2>&1",
+            "tool_call_id": "call_65c5fd89d8e74f47bb6ee2e7"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901758-qaPvCrSiyp0pUYv45rZf",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901758,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "The test shows that .tfmock.hcl files are now processed by terraform fmt. Let me also test that the error message appears correctly when passing an unsupported extension.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_65c5fd89d8e74f47bb6ee2e7",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"cd /tmp/test_mock && echo 'test' > unsupported.txt && /testbed/terraform fmt unsupported.txt 2>&1\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "The test shows that .tfmock.hcl files are now processed by terraform fmt. Let me also test that the error message appears correctly when passing an unsupported extension."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 8094,
+            "completion_tokens": 70,
+            "total_tokens": 8164,
+            "cost": 0.0022764,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 7552,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0022764,
+              "upstream_inference_prompt_cost": 0.0020524,
+              "upstream_inference_completions_cost": 0.000224
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 43,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0022764,
+        "timestamp": 1770901767.2394016
+      }
+    },
+    {
+      "content": "\u001b[31m\u001b[31m\u2577\u001b[0m\u001b[0m\n\u001b[31m\u2502\u001b[0m \u001b[0m\u001b[1m\u001b[31mError: \u001b[0m\u001b[0m\u001b[1mOnly .tf, .tfvars, .tftest.hcl, and .tfmock.hcl files can be processed with terraform fmt\u001b[0m\n\u001b[31m\u2502\u001b[0m \u001b[0m\n\u001b[31m\u2502\u001b[0m \u001b[0m\u001b[0m\n\u001b[31m\u2575\u001b[0m\u001b[0m\n\u001b[0m\u001b[0m\n[exit code 2]",
+      "extra": {
+        "raw_output": "\u001b[31m\u001b[31m\u2577\u001b[0m\u001b[0m\n\u001b[31m\u2502\u001b[0m \u001b[0m\u001b[1m\u001b[31mError: \u001b[0m\u001b[0m\u001b[1mOnly .tf, .tfvars, .tftest.hcl, and .tfmock.hcl files can be processed with terraform fmt\u001b[0m\n\u001b[31m\u2502\u001b[0m \u001b[0m\n\u001b[31m\u2502\u001b[0m \u001b[0m\u001b[0m\n\u001b[31m\u2575\u001b[0m\u001b[0m\n\u001b[0m\u001b[0m\n",
+        "returncode": 2,
+        "timestamp": 1770901767.3102582,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_65c5fd89d8e74f47bb6ee2e7",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "The error message has been updated correctly. Let me also test that the recursive flag works with .tfmock.hcl files.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_9d22882fcd8f48fcb5f47a95",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\": \"mkdir -p /tmp/test_mock/subdir && echo 'mock_data \\\"test2\\\" {\\n  field=\\\"value\\\"\\n}' > /tmp/test_mock/subdir/test2.tfmock.hcl && cd /tmp/test_mock && /testbed/terraform fmt -recursive && echo \\\"SUCCESS: Recursive formatting worked\\\"\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "The error message has been updated correctly. Let me also test that the recursive flag works with .tfmock.hcl files."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "mkdir -p /tmp/test_mock/subdir && echo 'mock_data \"test2\" {\n  field=\"value\"\n}' > /tmp/test_mock/subdir/test2.tfmock.hcl && cd /tmp/test_mock && /testbed/terraform fmt -recursive && echo \"SUCCESS: Recursive formatting worked\"",
+            "tool_call_id": "call_9d22882fcd8f48fcb5f47a95"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901767-TlNOZg23D8UaLNblwV3N",
+          "provider": "Friendli",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901786,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "The error message has been updated correctly. Let me also test that the recursive flag works with .tfmock.hcl files.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_9d22882fcd8f48fcb5f47a95",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\": \"mkdir -p /tmp/test_mock/subdir && echo 'mock_data \\\"test2\\\" {\\n  field=\\\"value\\\"\\n}' > /tmp/test_mock/subdir/test2.tfmock.hcl && cd /tmp/test_mock && /testbed/terraform fmt -recursive && echo \\\"SUCCESS: Recursive formatting worked\\\"\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "The error message has been updated correctly. Let me also test that the recursive flag works with .tfmock.hcl files."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 8297,
+            "completion_tokens": 97,
+            "total_tokens": 8394,
+            "cost": 0.0086074,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0086074,
+              "upstream_inference_prompt_cost": 0.008297,
+              "upstream_inference_completions_cost": 0.0003104
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 29,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0086074,
+        "timestamp": 1770901814.72826
+      }
+    },
+    {
+      "content": "subdir/test2.tfmock.hcl\nSUCCESS: Recursive formatting worked\n[exit code 0]",
+      "extra": {
+        "raw_output": "subdir/test2.tfmock.hcl\nSUCCESS: Recursive formatting worked\n",
+        "returncode": 0,
+        "timestamp": 1770901814.7985086,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_9d22882fcd8f48fcb5f47a95",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Excellent! All tests pass. Now let me verify the changes I made and create a patch.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_7b9b39c7ec7d4c2d930b96c8",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd /testbed && git diff internal/command/fmt.go\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Excellent! All tests pass. Now let me verify the changes I made and create a patch."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cd /testbed && git diff internal/command/fmt.go",
+            "tool_call_id": "call_7b9b39c7ec7d4c2d930b96c8"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901814-1PShNB0P6ftNoKmDoBog",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901814,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Excellent! All tests pass. Now let me verify the changes I made and create a patch.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_7b9b39c7ec7d4c2d930b96c8",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"cd /testbed && git diff internal/command/fmt.go\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Excellent! All tests pass. Now let me verify the changes I made and create a patch."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 8419,
+            "completion_tokens": 41,
+            "total_tokens": 8460,
+            "cost": 0.002099,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 8064,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.002099,
+              "upstream_inference_prompt_cost": 0.0019678,
+              "upstream_inference_completions_cost": 0.0001312
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 21,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.002099,
+        "timestamp": 1770901821.4984024
+      }
+    },
+    {
+      "content": "diff --git a/internal/command/fmt.go b/internal/command/fmt.go\nindex 4628337e4c..1542b68bde 100644\n--- a/internal/command/fmt.go\n+++ b/internal/command/fmt.go\n@@ -32,6 +32,7 @@ var (\n \t\t\".tf\",\n \t\t\".tfvars\",\n \t\t\".tftest.hcl\",\n+\t\t\".tfmock.hcl\",\n \t}\n )\n \n@@ -159,7 +160,7 @@ func (c *FmtCommand) fmt(paths []string, stdin io.Reader, stdout io.Writer) tfdi\n \t\t\t}\n \n \t\t\tif !fmtd {\n-\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\"))\n+\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, .tftest.hcl, and .tfmock.hcl files can be processed with terraform fmt\"))\n \t\t\t\tcontinue\n \t\t\t}\n \t\t}\n@@ -550,8 +551,8 @@ func (c *FmtCommand) Help() string {\n Usage: terraform [global options] fmt [options] [target...]\n \n   Rewrites all Terraform configuration files to a canonical format. All\n-  configuration files (.tf), variables files (.tfvars), and testing files \n-  (.tftest.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n+  configuration files (.tf), variables files (.tfvars), testing files \n+  (.tftest.hcl), and mock data files (.tfmock.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n   .tftest.json) are not modified.\n \n   By default, fmt scans the current directory for configuration files. If you\n[exit code 0]",
+      "extra": {
+        "raw_output": "diff --git a/internal/command/fmt.go b/internal/command/fmt.go\nindex 4628337e4c..1542b68bde 100644\n--- a/internal/command/fmt.go\n+++ b/internal/command/fmt.go\n@@ -32,6 +32,7 @@ var (\n \t\t\".tf\",\n \t\t\".tfvars\",\n \t\t\".tftest.hcl\",\n+\t\t\".tfmock.hcl\",\n \t}\n )\n \n@@ -159,7 +160,7 @@ func (c *FmtCommand) fmt(paths []string, stdin io.Reader, stdout io.Writer) tfdi\n \t\t\t}\n \n \t\t\tif !fmtd {\n-\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\"))\n+\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, .tftest.hcl, and .tfmock.hcl files can be processed with terraform fmt\"))\n \t\t\t\tcontinue\n \t\t\t}\n \t\t}\n@@ -550,8 +551,8 @@ func (c *FmtCommand) Help() string {\n Usage: terraform [global options] fmt [options] [target...]\n \n   Rewrites all Terraform configuration files to a canonical format. All\n-  configuration files (.tf), variables files (.tfvars), and testing files \n-  (.tftest.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n+  configuration files (.tf), variables files (.tfvars), testing files \n+  (.tftest.hcl), and mock data files (.tfmock.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n   .tftest.json) are not modified.\n \n   By default, fmt scans the current directory for configuration files. If you\n",
+        "returncode": 0,
+        "timestamp": 1770901821.5478375,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_7b9b39c7ec7d4c2d930b96c8",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "The changes look good. Now let me create the patch file and submit.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_0f00c9f7b75f45ccb07d6d7e",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd /testbed && git diff internal/command/fmt.go > patch.txt\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "The changes look good. Now let me create the patch file and submit."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cd /testbed && git diff internal/command/fmt.go > patch.txt",
+            "tool_call_id": "call_0f00c9f7b75f45ccb07d6d7e"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901821-Y5zMbERka4KKlhbhjzsw",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901821,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "The changes look good. Now let me create the patch file and submit.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_0f00c9f7b75f45ccb07d6d7e",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"cd /testbed && git diff internal/command/fmt.go > patch.txt\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "The changes look good. Now let me create the patch file and submit."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 8875,
+            "completion_tokens": 40,
+            "total_tokens": 8915,
+            "cost": 0.0026542,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 7936,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0026542,
+              "upstream_inference_prompt_cost": 0.0025262,
+              "upstream_inference_completions_cost": 0.000128
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 17,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0026542,
+        "timestamp": 1770901825.8083344
+      }
+    },
+    {
+      "content": "[exit code 0]",
+      "extra": {
+        "raw_output": "",
+        "returncode": 0,
+        "timestamp": 1770901825.8730419,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_0f00c9f7b75f45ccb07d6d7e",
+      "role": "tool"
+    },
+    {
+      "role": "user",
+      "content": "Tool call error. Every response needs to use the 'bash' tool at least once to execute commands.\n\nCall the bash tool with your command as the argument:\n- Tool: bash\n- Arguments: {\"command\": \"your_command_here\"}\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that).",
+      "extra": {
+        "interrupt_type": "FormatError"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "I need to verify the patch and then submit it.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_0af238d1a950484da10a09ab",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\": \"cat /testbed/patch.txt\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "I need to verify the patch and then submit it."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cat /testbed/patch.txt",
+            "tool_call_id": "call_0af238d1a950484da10a09ab"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901851-G7VqdYtiFUphEUI2alug",
+          "provider": "Friendli",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901851,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "I need to verify the patch and then submit it.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_0af238d1a950484da10a09ab",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\": \"cat /testbed/patch.txt\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "I need to verify the patch and then submit it."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 8852,
+            "completion_tokens": 28,
+            "total_tokens": 8880,
+            "cost": 0.0089416,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0089416,
+              "upstream_inference_prompt_cost": 0.008852,
+              "upstream_inference_completions_cost": 8.96e-05
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 12,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0089416,
+        "timestamp": 1770901854.293988
+      }
+    },
+    {
+      "content": "diff --git a/internal/command/fmt.go b/internal/command/fmt.go\nindex 4628337e4c..1542b68bde 100644\n--- a/internal/command/fmt.go\n+++ b/internal/command/fmt.go\n@@ -32,6 +32,7 @@ var (\n \t\t\".tf\",\n \t\t\".tfvars\",\n \t\t\".tftest.hcl\",\n+\t\t\".tfmock.hcl\",\n \t}\n )\n \n@@ -159,7 +160,7 @@ func (c *FmtCommand) fmt(paths []string, stdin io.Reader, stdout io.Writer) tfdi\n \t\t\t}\n \n \t\t\tif !fmtd {\n-\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\"))\n+\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, .tftest.hcl, and .tfmock.hcl files can be processed with terraform fmt\"))\n \t\t\t\tcontinue\n \t\t\t}\n \t\t}\n@@ -550,8 +551,8 @@ func (c *FmtCommand) Help() string {\n Usage: terraform [global options] fmt [options] [target...]\n \n   Rewrites all Terraform configuration files to a canonical format. All\n-  configuration files (.tf), variables files (.tfvars), and testing files \n-  (.tftest.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n+  configuration files (.tf), variables files (.tfvars), testing files \n+  (.tftest.hcl), and mock data files (.tfmock.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n   .tftest.json) are not modified.\n \n   By default, fmt scans the current directory for configuration files. If you\n[exit code 0]",
+      "extra": {
+        "raw_output": "diff --git a/internal/command/fmt.go b/internal/command/fmt.go\nindex 4628337e4c..1542b68bde 100644\n--- a/internal/command/fmt.go\n+++ b/internal/command/fmt.go\n@@ -32,6 +32,7 @@ var (\n \t\t\".tf\",\n \t\t\".tfvars\",\n \t\t\".tftest.hcl\",\n+\t\t\".tfmock.hcl\",\n \t}\n )\n \n@@ -159,7 +160,7 @@ func (c *FmtCommand) fmt(paths []string, stdin io.Reader, stdout io.Writer) tfdi\n \t\t\t}\n \n \t\t\tif !fmtd {\n-\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\"))\n+\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, .tftest.hcl, and .tfmock.hcl files can be processed with terraform fmt\"))\n \t\t\t\tcontinue\n \t\t\t}\n \t\t}\n@@ -550,8 +551,8 @@ func (c *FmtCommand) Help() string {\n Usage: terraform [global options] fmt [options] [target...]\n \n   Rewrites all Terraform configuration files to a canonical format. All\n-  configuration files (.tf), variables files (.tfvars), and testing files \n-  (.tftest.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n+  configuration files (.tf), variables files (.tfvars), testing files \n+  (.tftest.hcl), and mock data files (.tfmock.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n   .tftest.json) are not modified.\n \n   By default, fmt scans the current directory for configuration files. If you\n",
+        "returncode": 0,
+        "timestamp": 1770901854.3532305,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_0af238d1a950484da10a09ab",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "The patch looks good. It includes:\n1. Adding `.tfmock.hcl` to the list of supported extensions\n2. Updating the error message to mention `.tfmock.hcl`\n3. Updating the help text to mention mock data files\n\nLet me submit the final output.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_eb89e2ba9d62479aac476bde",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat /testbed/patch.txt\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "The patch looks good. It includes:\n1. Adding `.tfmock.hcl` to the list of supported extensions\n2. Updating the error message to mention `.tfmock.hcl`\n3. Updating the help text to mention mock data files\n\nLet me submit the final output."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat /testbed/patch.txt",
+            "tool_call_id": "call_eb89e2ba9d62479aac476bde"
+          }
+        ],
+        "response": {
+          "id": "gen-1770901854-FKplE6GBidSp1Id4IQmS",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770901854,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "The patch looks good. It includes:\n1. Adding `.tfmock.hcl` to the list of supported extensions\n2. Updating the error message to mention `.tfmock.hcl`\n3. Updating the help text to mention mock data files\n\nLet me submit the final output.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_eb89e2ba9d62479aac476bde",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat /testbed/patch.txt\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "The patch looks good. It includes:\n1. Adding `.tfmock.hcl` to the list of supported extensions\n2. Updating the error message to mention `.tfmock.hcl`\n3. Updating the help text to mention mock data files\n\nLet me submit the final output."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 9295,
+            "completion_tokens": 83,
+            "total_tokens": 9378,
+            "cost": 0.003519,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 7552,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.003519,
+              "upstream_inference_prompt_cost": 0.0032534,
+              "upstream_inference_completions_cost": 0.0002656
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 63,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.003519,
+        "timestamp": 1770901860.9443164
+      }
+    },
+    {
+      "role": "exit",
+      "content": "diff --git a/internal/command/fmt.go b/internal/command/fmt.go\nindex 4628337e4c..1542b68bde 100644\n--- a/internal/command/fmt.go\n+++ b/internal/command/fmt.go\n@@ -32,6 +32,7 @@ var (\n \t\t\".tf\",\n \t\t\".tfvars\",\n \t\t\".tftest.hcl\",\n+\t\t\".tfmock.hcl\",\n \t}\n )\n \n@@ -159,7 +160,7 @@ func (c *FmtCommand) fmt(paths []string, stdin io.Reader, stdout io.Writer) tfdi\n \t\t\t}\n \n \t\t\tif !fmtd {\n-\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\"))\n+\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, .tftest.hcl, and .tfmock.hcl files can be processed with terraform fmt\"))\n \t\t\t\tcontinue\n \t\t\t}\n \t\t}\n@@ -550,8 +551,8 @@ func (c *FmtCommand) Help() string {\n Usage: terraform [global options] fmt [options] [target...]\n \n   Rewrites all Terraform configuration files to a canonical format. All\n-  configuration files (.tf), variables files (.tfvars), and testing files \n-  (.tftest.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n+  configuration files (.tf), variables files (.tfvars), testing files \n+  (.tftest.hcl), and mock data files (.tfmock.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n   .tftest.json) are not modified.\n \n   By default, fmt scans the current directory for configuration files. If you\n",
+      "extra": {
+        "exit_status": "Submitted",
+        "submission": "diff --git a/internal/command/fmt.go b/internal/command/fmt.go\nindex 4628337e4c..1542b68bde 100644\n--- a/internal/command/fmt.go\n+++ b/internal/command/fmt.go\n@@ -32,6 +32,7 @@ var (\n \t\t\".tf\",\n \t\t\".tfvars\",\n \t\t\".tftest.hcl\",\n+\t\t\".tfmock.hcl\",\n \t}\n )\n \n@@ -159,7 +160,7 @@ func (c *FmtCommand) fmt(paths []string, stdin io.Reader, stdout io.Writer) tfdi\n \t\t\t}\n \n \t\t\tif !fmtd {\n-\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, and .tftest.hcl files can be processed with terraform fmt\"))\n+\t\t\t\tdiags = diags.Append(fmt.Errorf(\"Only .tf, .tfvars, .tftest.hcl, and .tfmock.hcl files can be processed with terraform fmt\"))\n \t\t\t\tcontinue\n \t\t\t}\n \t\t}\n@@ -550,8 +551,8 @@ func (c *FmtCommand) Help() string {\n Usage: terraform [global options] fmt [options] [target...]\n \n   Rewrites all Terraform configuration files to a canonical format. All\n-  configuration files (.tf), variables files (.tfvars), and testing files \n-  (.tftest.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n+  configuration files (.tf), variables files (.tfvars), testing files \n+  (.tftest.hcl), and mock data files (.tfmock.hcl) are updated. JSON files (.tf.json, .tfvars.json, or \n   .tftest.json) are not modified.\n \n   By default, fmt scans the current directory for configuration files. If you\n"
+      }
+    }
+  ],
+  "trajectory_format": "mini-swe-agent-1.1",
+  "instance_id": "hashicorp__terraform-34580"
+}

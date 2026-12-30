@@ -1,0 +1,42 @@
+2026-02-13 06:09:50,137 - INFO - Creating container for apache__druid-14136...
+2026-02-13 06:09:55,971 - INFO - Container for apache__druid-14136 created: af174507ed5c7d5421c1014acf6f71d6b6979b947cc0bee03b187f42940c9dec
+2026-02-13 06:09:58,520 - INFO - Container for apache__druid-14136 started: af174507ed5c7d5421c1014acf6f71d6b6979b947cc0bee03b187f42940c9dec
+2026-02-13 06:09:58,520 - INFO - Intermediate patch for apache__druid-14136 written to logs/run_evaluation/mini-v2-final-glm-5/z-ai__glm-5/apache__druid-14136/patch.diff, now applying to container...
+2026-02-13 06:09:59,426 - INFO - >>>>> Applied Patch:
+Checking patch processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java...
+Applied patch processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java cleanly.
+
+2026-02-13 06:10:00,770 - INFO - Git diff before:
+diff --git a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
+index dc7c2520c3..744f3b6019 100644
+--- a/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
++++ b/processing/src/main/java/org/apache/druid/timeline/VersionedIntervalTimeline.java
+@@ -25,6 +25,7 @@ import com.google.common.collect.FluentIterable;
+ import com.google.common.collect.Iterators;
+ import com.google.errorprone.annotations.concurrent.GuardedBy;
+ import org.apache.druid.java.util.common.DateTimes;
++import org.apache.druid.java.util.common.Intervals;
+ import org.apache.druid.java.util.common.UOE;
+ import org.apache.druid.java.util.common.guava.Comparators;
+ import org.apache.druid.timeline.partition.PartitionChunk;
+@@ -35,6 +36,7 @@ import org.joda.time.Interval;
+ import javax.annotation.Nullable;
+ import java.util.ArrayList;
+ import java.util.Collection;
++import java.util.Collections;
+ import java.util.Comparator;
+ import java.util.HashMap;
+ import java.util.IdentityHashMap;
+@@ -722,6 +724,11 @@ public class VersionedIntervalTimeline<VersionType, ObjectType extends Overshado
+   @GuardedBy("lock")
+   private List<TimelineObjectHolder<VersionType, ObjectType>> lookup(Interval interval, Partitions completeness)
+   {
++    // Empty (zero-length) intervals contain no instants and should match nothing.
++    if (Intervals.isEmpty(interval)) {
++      return Collections.emptyList();
++    }
++
+     List<TimelineObjectHolder<VersionType, ObjectType>> retVal = new ArrayList<>();
+     NavigableMap<Interval, TimelineEntry> timeline;
+     if (completeness == Partitions.INCOMPLETE_OK) {
+2026-02-13 06:10:00,770 - INFO - Eval script for apache__druid-14136 written to logs/run_evaluation/mini-v2-final-glm-5/z-ai__glm-5/apache__druid-14136/eval.sh; copying to container...

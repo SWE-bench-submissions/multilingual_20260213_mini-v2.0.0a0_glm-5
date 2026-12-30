@@ -1,0 +1,28 @@
+diff --git a/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java b/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java
+index 67ce953067f..f59f1bc1fd3 100644
+--- a/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java
++++ b/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java
+@@ -299,6 +299,11 @@ public class StringValueFacetCounts extends Facets {
+     List<FacetsCollector.MatchingDocs> matchingDocs = facetsCollector.getMatchingDocs();
+ 
+     if (matchingDocs.isEmpty()) {
++      // Initialize counts even if there are no matching docs
++      if (initialized == false) {
++        denseCounts = new int[cardinality];
++        initialized = true;
++      }
+       return;
+     }
+ 
+@@ -306,6 +311,11 @@ public class StringValueFacetCounts extends Facets {
+ 
+       FacetsCollector.MatchingDocs hits = matchingDocs.get(0);
+       if (hits.totalHits == 0) {
++        // Initialize counts even if there are no hits
++        if (initialized == false) {
++          denseCounts = new int[cardinality];
++          initialized = true;
++        }
+         return;
+       }
+ 

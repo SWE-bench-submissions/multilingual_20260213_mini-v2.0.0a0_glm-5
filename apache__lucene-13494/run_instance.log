@@ -1,0 +1,90 @@
+2026-02-13 06:09:50,163 - INFO - Creating container for apache__lucene-13494...
+2026-02-13 06:09:57,426 - INFO - Container for apache__lucene-13494 created: 442c30c730bae8aee79697bb5d33bfbe48d08be6503904931d8d3be22fb862fd
+2026-02-13 06:09:59,308 - INFO - Container for apache__lucene-13494 started: 442c30c730bae8aee79697bb5d33bfbe48d08be6503904931d8d3be22fb862fd
+2026-02-13 06:09:59,309 - INFO - Intermediate patch for apache__lucene-13494 written to logs/run_evaluation/mini-v2-final-glm-5/z-ai__glm-5/apache__lucene-13494/patch.diff, now applying to container...
+2026-02-13 06:09:59,672 - INFO - >>>>> Applied Patch:
+Checking patch lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java...
+Applied patch lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java cleanly.
+
+2026-02-13 06:10:01,315 - INFO - Git diff before:
+diff --git a/gradle/testing/defaults-tests.gradle b/gradle/testing/defaults-tests.gradle
+index 1f3a7d8b1a0..98bbfb022b2 100644
+--- a/gradle/testing/defaults-tests.gradle
++++ b/gradle/testing/defaults-tests.gradle
+@@ -177,15 +177,40 @@ allprojects {
+       reports.html.required = false
+ 
+       // Set up logging.
+-      testLogging {
+-        events TestLogEvent.FAILED
+-        exceptionFormat TestExceptionFormat.FULL
+-        showExceptions true
+-        showCauses true
+-        showStackTraces true
+-        stackTraceFilters.clear()
+-        showStandardStreams false
++testLogging {
++  showStandardStreams = true
++  // set options for log level LIFECYCLE
++  events TestLogEvent.FAILED,
++         TestLogEvent.PASSED,
++         TestLogEvent.SKIPPED,
++         TestLogEvent.STANDARD_OUT
++  exceptionFormat TestExceptionFormat.FULL
++  showExceptions true
++  showCauses true
++  showStackTraces true
++
++  // set options for log level DEBUG and INFO
++  debug {
++      events TestLogEvent.STARTED,
++             TestLogEvent.FAILED,
++             TestLogEvent.PASSED,
++             TestLogEvent.SKIPPED,
++             TestLogEvent.STANDARD_ERROR,
++             TestLogEvent.STANDARD_OUT
++      exceptionFormat TestExceptionFormat.FULL
++  }
++  info.events = debug.events
++  info.exceptionFormat = debug.exceptionFormat
++
++  afterSuite { desc, result ->
++      if (!desc.parent) { // will match the outermost suite
++          def output = "Results: ${result.resultType} (${result.testCount} tests, ${result.successfulTestCount} passed, ${result.failedTestCount} failed, ${result.skippedTestCount} skipped)"
++          def startItem = '|  ', endItem = '  |'
++          def repeatLength = startItem.length() + output.length() + endItem.length()
++          println('\n' + ('-' * repeatLength) + '\n' + startItem + output + endItem + '\n' + ('-' * repeatLength))
+       }
++  }
++}
+ 
+       // Disable automatic test class detection, rely on class names only. This is needed for testing
+       // against JDKs where the bytecode is unparseable by Gradle, for example.
+diff --git a/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java b/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java
+index 67ce953067f..f59f1bc1fd3 100644
+--- a/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java
++++ b/lucene/facet/src/java/org/apache/lucene/facet/StringValueFacetCounts.java
+@@ -299,6 +299,11 @@ public class StringValueFacetCounts extends Facets {
+     List<FacetsCollector.MatchingDocs> matchingDocs = facetsCollector.getMatchingDocs();
+ 
+     if (matchingDocs.isEmpty()) {
++      // Initialize counts even if there are no matching docs
++      if (initialized == false) {
++        denseCounts = new int[cardinality];
++        initialized = true;
++      }
+       return;
+     }
+ 
+@@ -306,6 +311,11 @@ public class StringValueFacetCounts extends Facets {
+ 
+       FacetsCollector.MatchingDocs hits = matchingDocs.get(0);
+       if (hits.totalHits == 0) {
++        // Initialize counts even if there are no hits
++        if (initialized == false) {
++          denseCounts = new int[cardinality];
++          initialized = true;
++        }
+         return;
+       }
+2026-02-13 06:10:01,316 - INFO - Eval script for apache__lucene-13494 written to logs/run_evaluation/mini-v2-final-glm-5/z-ai__glm-5/apache__lucene-13494/eval.sh; copying to container...

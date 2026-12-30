@@ -1,0 +1,49 @@
+2026-02-13 06:09:50,131 - INFO - Creating container for apache__druid-13704...
+2026-02-13 06:09:55,665 - INFO - Container for apache__druid-13704 created: b19442056d4ea4c3a4027a06747bd32a2ce59713cfe6d53e7cef008ba64f71c1
+2026-02-13 06:09:58,320 - INFO - Container for apache__druid-13704 started: b19442056d4ea4c3a4027a06747bd32a2ce59713cfe6d53e7cef008ba64f71c1
+2026-02-13 06:09:58,321 - INFO - Intermediate patch for apache__druid-13704 written to logs/run_evaluation/mini-v2-final-glm-5/z-ai__glm-5/apache__druid-13704/patch.diff, now applying to container...
+2026-02-13 06:09:59,119 - INFO - >>>>> Applied Patch:
+Checking patch processing/src/main/java/org/apache/druid/query/aggregation/post/ArithmeticPostAggregator.java...
+Applied patch processing/src/main/java/org/apache/druid/query/aggregation/post/ArithmeticPostAggregator.java cleanly.
+
+2026-02-13 06:10:00,494 - INFO - Git diff before:
+diff --git a/pom.xml b/pom.xml
+index fed48a176d..16a45f9871 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -1511,7 +1511,7 @@
+                                 <projectName>Apache Druid</projectName>
+                             </properties>
+                             <resourceBundles>
+-                                <resourceBundle>org.apache.apache.resources:apache-jar-resource-bundle:1.5-SNAPSHOT</resourceBundle>
++                                <resourceBundle>org.apache.apache.resources:apache-jar-resource-bundle:1.5</resourceBundle>
+                             </resourceBundles>
+                         </configuration>
+                     </execution>
+diff --git a/processing/src/main/java/org/apache/druid/query/aggregation/post/ArithmeticPostAggregator.java b/processing/src/main/java/org/apache/druid/query/aggregation/post/ArithmeticPostAggregator.java
+index d79682dbff..2e70f29bf1 100644
+--- a/processing/src/main/java/org/apache/druid/query/aggregation/post/ArithmeticPostAggregator.java
++++ b/processing/src/main/java/org/apache/druid/query/aggregation/post/ArithmeticPostAggregator.java
+@@ -204,6 +204,7 @@ public class ArithmeticPostAggregator implements PostAggregator
+       case MINUS:
+       case DIV:
+       case QUOTIENT:
++      case POW:
+         return true;
+       default:
+         throw new IAE(op.fn);
+@@ -246,6 +247,13 @@ public class ArithmeticPostAggregator implements PostAggregator
+       {
+         return lhs / rhs;
+       }
++    },
++    POW("pow") {
++      @Override
++      public double compute(double lhs, double rhs)
++      {
++        return Math.pow(lhs, rhs);
++      }
+     };
+ 
+     private static final Map<String, Ops> LOOKUP_MAP = new HashMap<>();
+2026-02-13 06:10:00,494 - INFO - Eval script for apache__druid-13704 written to logs/run_evaluation/mini-v2-final-glm-5/z-ai__glm-5/apache__druid-13704/eval.sh; copying to container...

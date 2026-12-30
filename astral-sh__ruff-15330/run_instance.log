@@ -1,0 +1,33 @@
+2026-02-13 06:09:50,155 - INFO - Creating container for astral-sh__ruff-15330...
+2026-02-13 06:09:56,774 - INFO - Container for astral-sh__ruff-15330 created: fde003542644b30f9622ea4c1db74b92d295bd7d0e9c4f6b932cc1fa8c3ce482
+2026-02-13 06:09:59,170 - INFO - Container for astral-sh__ruff-15330 started: fde003542644b30f9622ea4c1db74b92d295bd7d0e9c4f6b932cc1fa8c3ce482
+2026-02-13 06:09:59,171 - INFO - Intermediate patch for astral-sh__ruff-15330 written to logs/run_evaluation/mini-v2-final-glm-5/z-ai__glm-5/astral-sh__ruff-15330/patch.diff, now applying to container...
+2026-02-13 06:09:59,617 - INFO - >>>>> Applied Patch:
+Checking patch crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs...
+Applied patch crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs cleanly.
+
+2026-02-13 06:10:00,545 - INFO - Git diff before:
+diff --git a/crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs b/crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs
+index ff59462eb..e38b24f2e 100644
+--- a/crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs
++++ b/crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs
+@@ -112,7 +112,7 @@ where
+             // > # """
+             // > # ///
+             // ````
+-            if lines.next().is_some_and(|line| is_valid_script_line(&line)) {
++            if lines.next().is_some_and(|line| script_line_content(&line).is_some_and(|content| !content.is_empty())) {
+                 continue;
+             }
+             end_offset = Some(line.full_end());
+@@ -152,9 +152,6 @@ fn script_line_content(line: &str) -> Option<&str> {
+     rest.strip_prefix(' ')
+ }
+ 
+-fn is_valid_script_line(line: &str) -> bool {
+-    script_line_content(line).is_some()
+-}
+ 
+ /// Returns `true` if line contains an own-line comment.
+ fn is_own_line_comment(line: &str) -> bool {
+2026-02-13 06:10:00,546 - INFO - Eval script for astral-sh__ruff-15330 written to logs/run_evaluation/mini-v2-final-glm-5/z-ai__glm-5/astral-sh__ruff-15330/eval.sh; copying to container...

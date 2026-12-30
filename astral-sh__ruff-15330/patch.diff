@@ -1,0 +1,23 @@
+diff --git a/crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs b/crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs
+index ff59462eb..e38b24f2e 100644
+--- a/crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs
++++ b/crates/ruff_linter/src/rules/eradicate/rules/commented_out_code.rs
+@@ -112,7 +112,7 @@ where
+             // > # """
+             // > # ///
+             // ````
+-            if lines.next().is_some_and(|line| is_valid_script_line(&line)) {
++            if lines.next().is_some_and(|line| script_line_content(&line).is_some_and(|content| !content.is_empty())) {
+                 continue;
+             }
+             end_offset = Some(line.full_end());
+@@ -152,9 +152,6 @@ fn script_line_content(line: &str) -> Option<&str> {
+     rest.strip_prefix(' ')
+ }
+ 
+-fn is_valid_script_line(line: &str) -> bool {
+-    script_line_content(line).is_some()
+-}
+ 
+ /// Returns `true` if line contains an own-line comment.
+ fn is_own_line_comment(line: &str) -> bool {

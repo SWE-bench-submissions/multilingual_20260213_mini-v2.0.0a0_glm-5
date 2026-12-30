@@ -1,0 +1,22 @@
+2026-02-13 06:09:50,136 - INFO - Creating container for apache__druid-15402...
+2026-02-13 06:09:55,177 - INFO - Container for apache__druid-15402 created: 6beda657105b98c9aa1a14f921d42be4a16c826c94f67ff18ecf954633a12a5d
+2026-02-13 06:09:57,872 - INFO - Container for apache__druid-15402 started: 6beda657105b98c9aa1a14f921d42be4a16c826c94f67ff18ecf954633a12a5d
+2026-02-13 06:09:57,872 - INFO - Intermediate patch for apache__druid-15402 written to logs/run_evaluation/mini-v2-final-glm-5/z-ai__glm-5/apache__druid-15402/patch.diff, now applying to container...
+2026-02-13 06:09:58,219 - INFO - >>>>> Applied Patch:
+Checking patch processing/src/main/java/org/apache/druid/query/groupby/GroupByQueryQueryToolChest.java...
+Applied patch processing/src/main/java/org/apache/druid/query/groupby/GroupByQueryQueryToolChest.java cleanly.
+
+2026-02-13 06:09:59,975 - INFO - Git diff before:
+diff --git a/processing/src/main/java/org/apache/druid/query/groupby/GroupByQueryQueryToolChest.java b/processing/src/main/java/org/apache/druid/query/groupby/GroupByQueryQueryToolChest.java
+index 9c746dd414..29c28d54ab 100644
+--- a/processing/src/main/java/org/apache/druid/query/groupby/GroupByQueryQueryToolChest.java
++++ b/processing/src/main/java/org/apache/druid/query/groupby/GroupByQueryQueryToolChest.java
+@@ -655,6 +655,7 @@ public class GroupByQueryQueryToolChest extends QueryToolChest<ResultRow, GroupB
+               int postPos = 0;
+               while (postItr.hasNext() && results.hasNext()) {
+                 resultRow.set(postAggregatorStart + postPos, results.next());
++                postPos++;
+               }
+             }
+             if (dimsIter.hasNext() || results.hasNext()) {
+2026-02-13 06:09:59,975 - INFO - Eval script for apache__druid-15402 written to logs/run_evaluation/mini-v2-final-glm-5/z-ai__glm-5/apache__druid-15402/eval.sh; copying to container...

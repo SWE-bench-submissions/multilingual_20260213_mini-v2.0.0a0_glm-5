@@ -1,0 +1,83 @@
+diff --git a/crates/ruff_linter/src/rules/pyflakes/fixes.rs b/crates/ruff_linter/src/rules/pyflakes/fixes.rs
+index ed8004158..b093d8f4c 100644
+--- a/crates/ruff_linter/src/rules/pyflakes/fixes.rs
++++ b/crates/ruff_linter/src/rules/pyflakes/fixes.rs
+@@ -1,7 +1,7 @@
+ use anyhow::{Context, Ok, Result};
+ 
+ use ruff_diagnostics::Edit;
+-use ruff_python_ast as ast;
++use ruff_python_ast::{self as ast, Expr};
+ use ruff_python_codegen::Stylist;
+ use ruff_python_semantic::Binding;
+ use ruff_python_trivia::{BackwardsTokenizer, SimpleTokenKind, SimpleTokenizer};
+@@ -86,6 +86,23 @@ pub(crate) fn remove_unused_positional_arguments_from_format_call(
+     .map(|output| Edit::range_replacement(output, call.range()))
+ }
+ 
++/// Generate a [`Edit`] to remove a `.format()` call entirely, replacing it with the format string.
++/// This is used when the format string has no placeholders and all arguments are unused.
++pub(crate) fn remove_format_call(call: &ast::ExprCall, locator: &Locator) -> Result<Edit> {
++    // Extract the format string from the call (e.g., "Hello" from "Hello".format(...))
++    let Expr::Attribute(ast::ExprAttribute { value, .. }) = call.func.as_ref() else {
++        anyhow::bail!("Expected call.func to be an Attribute expression");
++    };
++    
++    // Get the source code for just the format string
++    let format_string_source = locator.slice(value.range());
++    
++    Ok(Edit::range_replacement(
++        format_string_source.to_string(),
++        call.range(),
++    ))
++}
++
+ /// Generate a [`Edit`] to remove the binding from an exception handler.
+ pub(crate) fn remove_exception_handler_assignment(
+     bound_exception: &Binding,
+diff --git a/crates/ruff_linter/src/rules/pyflakes/rules/strings.rs b/crates/ruff_linter/src/rules/pyflakes/rules/strings.rs
+index 80fe9f307..66d79e36e 100644
+--- a/crates/ruff_linter/src/rules/pyflakes/rules/strings.rs
++++ b/crates/ruff_linter/src/rules/pyflakes/rules/strings.rs
+@@ -12,7 +12,8 @@ use crate::checkers::ast::Checker;
+ 
+ use super::super::cformat::CFormatSummary;
+ use super::super::fixes::{
+-    remove_unused_format_arguments_from_dict, remove_unused_keyword_arguments_from_format_call,
++    remove_format_call, remove_unused_format_arguments_from_dict,
++    remove_unused_keyword_arguments_from_format_call,
+     remove_unused_positional_arguments_from_format_call,
+ };
+ use super::super::format::FormatSummary;
+@@ -834,13 +835,24 @@ pub(crate) fn string_dot_format_extra_positional_arguments(
+ 
+     if is_contiguous_from_end(&missing, args) {
+         diagnostic.try_set_fix(|| {
+-            let edit = remove_unused_positional_arguments_from_format_call(
+-                &missing,
+-                call,
+-                checker.locator(),
+-                checker.stylist(),
+-            )?;
+-            Ok(Fix::safe_edit(edit))
++            // If all arguments are being removed and the format string has no placeholders,
++            // remove the entire `.format()` call, leaving just the format string.
++            if missing.len() == args.len()
++                && summary.autos.is_empty()
++                && summary.indices.is_empty()
++                && summary.keywords.is_empty()
++            {
++                let edit = remove_format_call(call, checker.locator())?;
++                Ok(Fix::safe_edit(edit))
++            } else {
++                let edit = remove_unused_positional_arguments_from_format_call(
++                    &missing,
++                    call,
++                    checker.locator(),
++                    checker.stylist(),
++                )?;
++                Ok(Fix::safe_edit(edit))
++            }
+         });
+     }
+ 

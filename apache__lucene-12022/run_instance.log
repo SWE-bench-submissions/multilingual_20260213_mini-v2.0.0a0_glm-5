@@ -1,0 +1,89 @@
+2026-02-13 06:09:50,142 - INFO - Creating container for apache__lucene-12022...
+2026-02-13 06:09:56,569 - INFO - Container for apache__lucene-12022 created: fcd102961feda3d00065cd046b5bac8d9ef7c6f6a4a3294628e01296dae77df6
+2026-02-13 06:09:58,669 - INFO - Container for apache__lucene-12022 started: fcd102961feda3d00065cd046b5bac8d9ef7c6f6a4a3294628e01296dae77df6
+2026-02-13 06:09:58,669 - INFO - Intermediate patch for apache__lucene-12022 written to logs/run_evaluation/mini-v2-final-glm-5/z-ai__glm-5/apache__lucene-12022/patch.diff, now applying to container...
+2026-02-13 06:09:59,530 - INFO - >>>>> Applied Patch:
+Checking patch lucene/core/src/java/org/apache/lucene/document/ShapeField.java...
+Applied patch lucene/core/src/java/org/apache/lucene/document/ShapeField.java cleanly.
+
+2026-02-13 06:10:01,483 - INFO - Git diff before:
+diff --git a/gradle/testing/defaults-tests.gradle b/gradle/testing/defaults-tests.gradle
+index 6324800e213..09f0033fc97 100644
+--- a/gradle/testing/defaults-tests.gradle
++++ b/gradle/testing/defaults-tests.gradle
+@@ -159,15 +159,40 @@ allprojects {
+       reports.html.required = false
+ 
+       // Set up logging.
+-      testLogging {
+-        events TestLogEvent.FAILED
+-        exceptionFormat TestExceptionFormat.FULL
+-        showExceptions true
+-        showCauses true
+-        showStackTraces true
+-        stackTraceFilters.clear()
+-        showStandardStreams false
++testLogging {
++  showStandardStreams = true
++  // set options for log level LIFECYCLE
++  events TestLogEvent.FAILED,
++         TestLogEvent.PASSED,
++         TestLogEvent.SKIPPED,
++         TestLogEvent.STANDARD_OUT
++  exceptionFormat TestExceptionFormat.FULL
++  showExceptions true
++  showCauses true
++  showStackTraces true
++
++  // set options for log level DEBUG and INFO
++  debug {
++      events TestLogEvent.STARTED,
++             TestLogEvent.FAILED,
++             TestLogEvent.PASSED,
++             TestLogEvent.SKIPPED,
++             TestLogEvent.STANDARD_ERROR,
++             TestLogEvent.STANDARD_OUT
++      exceptionFormat TestExceptionFormat.FULL
++  }
++  info.events = debug.events
++  info.exceptionFormat = debug.exceptionFormat
++
++  afterSuite { desc, result ->
++      if (!desc.parent) { // will match the outermost suite
++          def output = "Results: ${result.resultType} (${result.testCount} tests, ${result.successfulTestCount} passed, ${result.failedTestCount} failed, ${result.skippedTestCount} skipped)"
++          def startItem = '|  ', endItem = '  |'
++          def repeatLength = startItem.length() + output.length() + endItem.length()
++          println('\n' + ('-' * repeatLength) + '\n' + startItem + output + endItem + '\n' + ('-' * repeatLength))
+       }
++  }
++}
+ 
+       // Disable automatic test class detection, rely on class names only. This is needed for testing
+       // against JDKs where the bytecode is unparseable by Gradle, for example.
+diff --git a/lucene/core/src/java/org/apache/lucene/document/ShapeField.java b/lucene/core/src/java/org/apache/lucene/document/ShapeField.java
+index bd85a5771fc..804e7f11be8 100644
+--- a/lucene/core/src/java/org/apache/lucene/document/ShapeField.java
++++ b/lucene/core/src/java/org/apache/lucene/document/ShapeField.java
+@@ -376,6 +376,8 @@ public final class ShapeField {
+       if (triangle.aX == triangle.cX && triangle.aY == triangle.cY) {
+         triangle.type = DecodedTriangle.TYPE.POINT;
+       } else {
++        // a and b are identical, remove ab, and merge bc and ca
++        triangle.ab = triangle.bc | triangle.ca;
+         triangle.bX = triangle.cX;
+         triangle.bY = triangle.cY;
+         triangle.cX = triangle.aX;
+@@ -383,8 +385,12 @@ public final class ShapeField {
+         triangle.type = DecodedTriangle.TYPE.LINE;
+       }
+     } else if (triangle.aX == triangle.cX && triangle.aY == triangle.cY) {
++      // a and c are identical, remove ac, and merge ab and bc
++      triangle.ab = triangle.ab | triangle.bc;
+       triangle.type = DecodedTriangle.TYPE.LINE;
+     } else if (triangle.bX == triangle.cX && triangle.bY == triangle.cY) {
++      // b and c are identical, remove bc, and merge ab and ca
++      triangle.ab = triangle.ab | triangle.ca;
+       triangle.cX = triangle.aX;
+       triangle.cY = triangle.aY;
+       triangle.type = DecodedTriangle.TYPE.LINE;
+2026-02-13 06:10:01,483 - INFO - Eval script for apache__lucene-12022 written to logs/run_evaluation/mini-v2-final-glm-5/z-ai__glm-5/apache__lucene-12022/eval.sh; copying to container...

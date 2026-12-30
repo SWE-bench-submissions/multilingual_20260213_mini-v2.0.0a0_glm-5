@@ -1,0 +1,95 @@
+2026-02-13 06:09:50,161 - INFO - Creating container for apache__lucene-11760...
+2026-02-13 06:09:57,039 - INFO - Container for apache__lucene-11760 created: 0987c8a60732257400aa5e671a17f207167a3e94284274e972664a7878708c07
+2026-02-13 06:09:58,771 - INFO - Container for apache__lucene-11760 started: 0987c8a60732257400aa5e671a17f207167a3e94284274e972664a7878708c07
+2026-02-13 06:09:58,772 - INFO - Intermediate patch for apache__lucene-11760 written to logs/run_evaluation/mini-v2-final-glm-5/z-ai__glm-5/apache__lucene-11760/patch.diff, now applying to container...
+2026-02-13 06:09:59,566 - INFO - >>>>> Applied Patch:
+Checking patch lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java...
+Applied patch lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java cleanly.
+
+2026-02-13 06:10:01,275 - INFO - Git diff before:
+diff --git a/gradle/testing/defaults-tests.gradle b/gradle/testing/defaults-tests.gradle
+index a7cf879ddd1..a099b57f6ec 100644
+--- a/gradle/testing/defaults-tests.gradle
++++ b/gradle/testing/defaults-tests.gradle
+@@ -155,15 +155,40 @@ allprojects {
+       reports.html.required = false
+ 
+       // Set up logging.
+-      testLogging {
+-        events TestLogEvent.FAILED
+-        exceptionFormat TestExceptionFormat.FULL
+-        showExceptions true
+-        showCauses true
+-        showStackTraces true
+-        stackTraceFilters.clear()
+-        showStandardStreams false
++testLogging {
++  showStandardStreams = true
++  // set options for log level LIFECYCLE
++  events TestLogEvent.FAILED,
++         TestLogEvent.PASSED,
++         TestLogEvent.SKIPPED,
++         TestLogEvent.STANDARD_OUT
++  exceptionFormat TestExceptionFormat.FULL
++  showExceptions true
++  showCauses true
++  showStackTraces true
++
++  // set options for log level DEBUG and INFO
++  debug {
++      events TestLogEvent.STARTED,
++             TestLogEvent.FAILED,
++             TestLogEvent.PASSED,
++             TestLogEvent.SKIPPED,
++             TestLogEvent.STANDARD_ERROR,
++             TestLogEvent.STANDARD_OUT
++      exceptionFormat TestExceptionFormat.FULL
++  }
++  info.events = debug.events
++  info.exceptionFormat = debug.exceptionFormat
++
++  afterSuite { desc, result ->
++      if (!desc.parent) { // will match the outermost suite
++          def output = "Results: ${result.resultType} (${result.testCount} tests, ${result.successfulTestCount} passed, ${result.failedTestCount} failed, ${result.skippedTestCount} skipped)"
++          def startItem = '|  ', endItem = '  |'
++          def repeatLength = startItem.length() + output.length() + endItem.length()
++          println('\n' + ('-' * repeatLength) + '\n' + startItem + output + endItem + '\n' + ('-' * repeatLength))
+       }
++  }
++}
+ 
+       // Disable automatic test class detection, rely on class names only. This is needed for testing
+       // against JDKs where the bytecode is unparseable by Gradle, for example.
+diff --git a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
+index b6e1727616c..e76be6f9e60 100644
+--- a/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
++++ b/lucene/queries/src/java/org/apache/lucene/queries/intervals/IntervalBuilder.java
+@@ -242,6 +242,8 @@ final class IntervalBuilder {
+         @Override
+         public IntervalIterator intervals(String field, LeafReaderContext ctx) {
+           return new IntervalIterator() {
++            boolean exhausted = false;
++
+             @Override
+             public int start() {
+               return NO_MORE_INTERVALS;
+@@ -269,16 +271,18 @@ final class IntervalBuilder {
+ 
+             @Override
+             public int docID() {
+-              return NO_MORE_DOCS;
++              return exhausted ? NO_MORE_DOCS : -1;
+             }
+ 
+             @Override
+             public int nextDoc() {
++              exhausted = true;
+               return NO_MORE_DOCS;
+             }
+ 
+             @Override
+             public int advance(int target) {
++              exhausted = true;
+               return NO_MORE_DOCS;
+             }
+2026-02-13 06:10:01,276 - INFO - Eval script for apache__lucene-11760 written to logs/run_evaluation/mini-v2-final-glm-5/z-ai__glm-5/apache__lucene-11760/eval.sh; copying to container...

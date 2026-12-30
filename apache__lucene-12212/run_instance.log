@@ -1,0 +1,76 @@
+2026-02-13 06:09:50,146 - INFO - Creating container for apache__lucene-12212...
+2026-02-13 06:09:56,733 - INFO - Container for apache__lucene-12212 created: 8c0f892aeda4d541c00cefd5deb3f59e6af248cec7e31ff60749c5b2a539817d
+2026-02-13 06:09:59,088 - INFO - Container for apache__lucene-12212 started: 8c0f892aeda4d541c00cefd5deb3f59e6af248cec7e31ff60749c5b2a539817d
+2026-02-13 06:09:59,089 - INFO - Intermediate patch for apache__lucene-12212 written to logs/run_evaluation/mini-v2-final-glm-5/z-ai__glm-5/apache__lucene-12212/patch.diff, now applying to container...
+2026-02-13 06:09:59,634 - INFO - >>>>> Applied Patch:
+Checking patch lucene/facet/src/java/org/apache/lucene/facet/DrillSidewaysScorer.java...
+Applied patch lucene/facet/src/java/org/apache/lucene/facet/DrillSidewaysScorer.java cleanly.
+
+2026-02-13 06:10:01,263 - INFO - Git diff before:
+diff --git a/gradle/testing/defaults-tests.gradle b/gradle/testing/defaults-tests.gradle
+index 9f50cda8ca7..84817ae1107 100644
+--- a/gradle/testing/defaults-tests.gradle
++++ b/gradle/testing/defaults-tests.gradle
+@@ -162,15 +162,40 @@ allprojects {
+       reports.html.required = false
+ 
+       // Set up logging.
+-      testLogging {
+-        events TestLogEvent.FAILED
+-        exceptionFormat TestExceptionFormat.FULL
+-        showExceptions true
+-        showCauses true
+-        showStackTraces true
+-        stackTraceFilters.clear()
+-        showStandardStreams false
++testLogging {
++  showStandardStreams = true
++  // set options for log level LIFECYCLE
++  events TestLogEvent.FAILED,
++         TestLogEvent.PASSED,
++         TestLogEvent.SKIPPED,
++         TestLogEvent.STANDARD_OUT
++  exceptionFormat TestExceptionFormat.FULL
++  showExceptions true
++  showCauses true
++  showStackTraces true
++
++  // set options for log level DEBUG and INFO
++  debug {
++      events TestLogEvent.STARTED,
++             TestLogEvent.FAILED,
++             TestLogEvent.PASSED,
++             TestLogEvent.SKIPPED,
++             TestLogEvent.STANDARD_ERROR,
++             TestLogEvent.STANDARD_OUT
++      exceptionFormat TestExceptionFormat.FULL
++  }
++  info.events = debug.events
++  info.exceptionFormat = debug.exceptionFormat
++
++  afterSuite { desc, result ->
++      if (!desc.parent) { // will match the outermost suite
++          def output = "Results: ${result.resultType} (${result.testCount} tests, ${result.successfulTestCount} passed, ${result.failedTestCount} failed, ${result.skippedTestCount} skipped)"
++          def startItem = '|  ', endItem = '  |'
++          def repeatLength = startItem.length() + output.length() + endItem.length()
++          println('\n' + ('-' * repeatLength) + '\n' + startItem + output + endItem + '\n' + ('-' * repeatLength))
+       }
++  }
++}
+ 
+       // Disable automatic test class detection, rely on class names only. This is needed for testing
+       // against JDKs where the bytecode is unparseable by Gradle, for example.
+diff --git a/lucene/facet/src/java/org/apache/lucene/facet/DrillSidewaysScorer.java b/lucene/facet/src/java/org/apache/lucene/facet/DrillSidewaysScorer.java
+index fc415e14897..388c9544069 100644
+--- a/lucene/facet/src/java/org/apache/lucene/facet/DrillSidewaysScorer.java
++++ b/lucene/facet/src/java/org/apache/lucene/facet/DrillSidewaysScorer.java
+@@ -130,7 +130,7 @@ class DrillSidewaysScorer extends BulkScorer {
+     }
+ 
+     // Position all scorers to their first matching doc:
+-    baseIterator.nextDoc();
++    baseApproximation.nextDoc();
+     for (DocsAndCost dim : dims) {
+       dim.approximation.nextDoc();
+     }
+2026-02-13 06:10:01,263 - INFO - Eval script for apache__lucene-12212 written to logs/run_evaluation/mini-v2-final-glm-5/z-ai__glm-5/apache__lucene-12212/eval.sh; copying to container...

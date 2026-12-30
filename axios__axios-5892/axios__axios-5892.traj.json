@@ -1,0 +1,2650 @@
+{
+  "info": {
+    "model_stats": {
+      "instance_cost": 0.11486750000000001,
+      "api_calls": 29
+    },
+    "config": {
+      "agent": {
+        "system_template": "You are a helpful assistant that can interact with a computer shell to solve programming tasks.\n",
+        "instance_template": "<pr_description>\nConsider the following PR description:\n{{task}}\n</pr_description>\n\n<instructions>\n# Task Instructions\n\n## Overview\n\nYou're a software engineer interacting continuously with a computer by submitting commands.\nYou'll be helping implement necessary changes to meet requirements in the PR description.\nYour task is specifically to make changes to non-test files in the current directory in order to fix the issue described in the PR description in a way that is general and consistent with the codebase.\n<IMPORTANT>This is an interactive process where you will think and issue AT LEAST ONE command, see the result, then think and issue your next command(s).</important>\n\nFor each response:\n\n1. Include a THOUGHT section explaining your reasoning and what you're trying to accomplish\n2. Provide one or more bash tool calls to execute\n\n## Important Boundaries\n\n- MODIFY: Regular source code files in /testbed (this is the working directory for all your subsequent commands)\n- DO NOT MODIFY: Tests, configuration files (pyproject.toml, setup.cfg, etc.)\n\n## Recommended Workflow\n\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n\n## Command Execution Rules\n\nYou are operating in an environment where\n\n1. You issue at least one command\n3. The system executes the command(s) in a subshell\n4. You see the result(s)\n5. You write your next command(s)\n\nEach response should include:\n\n1. **Reasoning text** where you explain your analysis and plan\n2. At least one tool call with your command\n\n**CRITICAL REQUIREMENTS:**\n\n- Your response SHOULD include reasoning text explaining what you're doing\n- Your response MUST include AT LEAST ONE bash tool call. You can make MULTIPLE tool calls in a single response when the commands are independent (e.g., searching multiple files, reading different parts of the codebase).\n- Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n- However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files\n\nExample of a CORRECT response:\n<example_response>\nI need to understand the Builder-related code. Let me find relevant files and check the project structure.\n\n[Makes multiple bash tool calls: {\"command\": \"ls -la\"}, {\"command\": \"find src -name '*.java' | grep -i builder\"}, {\"command\": \"cat README.md | head -50\"}]\n</example_response>\n\n## Environment Details\n\n- You have a full Linux shell environment\n- Always use non-interactive flags (-y, -f) for commands\n- Avoid interactive tools like vi, nano, or any that require user input\n- You can use bash commands or invoke any tool that is available in the environment\n- You can also create new tools or scripts to help you with the task\n- If a tool isn't available, you can also install it\n\n## Submission\n\nWhen you've completed your work, you MUST submit your changes as a git patch.\nFollow these steps IN ORDER, with SEPARATE commands:\n\nStep 1: Create the patch file\nRun `git diff -- path/to/file1 path/to/file2 > patch.txt` listing only the source files you modified.\nDo NOT commit your changes.\n\n<IMPORTANT>\nThe patch must only contain changes to the specific source files you modified to fix the issue.\nDo not submit file creations or changes to any of the following files:\n\n- test and reproduction files\n- helper scripts, tests, or tools that you created\n- installation, build, packaging, configuration, or setup scripts unless they are directly part of the issue you were fixing (you can assume that the environment is already set up for your client)\n- binary or compiled files\n</IMPORTANT>\n\nStep 2: Verify your patch\nInspect patch.txt to confirm it only contains your intended changes and headers show `--- a/` and `+++ b/` paths.\n\nStep 3: Submit (EXACT command required)\nYou MUST use this EXACT command to submit:\n\n```bash\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt\n```\n\nIf the command fails (nonzero exit status), it will not submit.\n\n<CRITICAL>\n- Creating/viewing the patch and submitting it MUST be separate commands (not combined with &&).\n- If you modify patch.txt after verifying, you SHOULD verify again before submitting.\n- You CANNOT continue working (reading, editing, testing) in any way on this task after submitting.\n</CRITICAL>\n</instructions>\n",
+        "step_limit": 250,
+        "cost_limit": 3.0,
+        "output_path": null
+      },
+      "agent_type": "minisweagent.run.benchmarks.swebench.ProgressTrackingAgent",
+      "model": {
+        "model_name": "z-ai/glm-5",
+        "model_kwargs": {
+          "drop_params": true,
+          "temperature": null,
+          "parallel_tool_calls": true,
+          "reasoning": {
+            "effort": "high"
+          }
+        },
+        "set_cache_control": null,
+        "cost_tracking": "ignore_errors",
+        "format_error_template": "Tool call error. Every response needs to use the 'bash' tool at least once to execute commands.\n\nCall the bash tool with your command as the argument:\n- Tool: bash\n- Arguments: {\"command\": \"your_command_here\"}\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that).\n",
+        "observation_template": "{%- if output.exception_info %}Exception: {{ output.exception_info }}\n{% endif -%}\n{%- if output.output | length < 10000 -%}\n{{ output.output }}\n{%- else -%}\n{{ output.output[:5000] }}\n... [{{ output.output | length - 10000 }} characters elided] ...\n{{ output.output[-5000:] }}\n{%- endif -%}\n[exit code {{ output.returncode }}]\n",
+        "multimodal_regex": ""
+      },
+      "model_type": "minisweagent.models.openrouter_model.OpenRouterModel",
+      "environment": {
+        "image": "docker.io/swebench/sweb.eval.x86_64.axios_1776_axios-5892:latest",
+        "cwd": "/testbed",
+        "env": {
+          "PAGER": "cat",
+          "MANPAGER": "cat",
+          "LESS": "-R",
+          "PIP_PROGRESS_BAR": "off",
+          "TQDM_DISABLE": "1"
+        },
+        "forward_env": [],
+        "timeout": 60,
+        "executable": "docker",
+        "run_args": [
+          "--rm"
+        ],
+        "container_timeout": "2h",
+        "pull_timeout": 300,
+        "interpreter": [
+          "bash",
+          "-lc"
+        ]
+      },
+      "environment_type": "minisweagent.environments.docker.DockerEnvironment"
+    },
+    "mini_version": "2.0.0",
+    "exit_status": "Submitted",
+    "submission": "diff --git a/lib/adapters/http.js b/lib/adapters/http.js\nindex 888b78d..8f5bee7 100755\n--- a/lib/adapters/http.js\n+++ b/lib/adapters/http.js\n@@ -471,7 +471,7 @@ export default isHttpAdapterSupported && function httpAdapter(config) {\n           delete res.headers['content-encoding'];\n         }\n \n-        switch (res.headers['content-encoding']) {\n+        switch (res.headers['content-encoding'].toLowerCase()) {\n         /*eslint default-case:0*/\n         case 'gzip':\n         case 'x-gzip':\n"
+  },
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful assistant that can interact with a computer shell to solve programming tasks."
+    },
+    {
+      "role": "user",
+      "content": "<pr_description>\nConsider the following PR description:\nHeader content-encoding isn't automatically convert to lower case.\n### Describe the bug\n\nMany services respond with header['content-encoding'] in many forms: 'Gzip', 'GZIP', 'GZip'. My example is connected with downloading from storage.googleapis.com. Response header content-encoding has value 'GZIP' and it is a reason why axios don't decompress content. In my opinion header value should be case-insensitive. \n\n### To Reproduce\n\nEvery request with zipped response with header['content-encoding'] written in non-lowercase letters.\n\n### Code snippet\n\n_No response_\n\n### Expected behavior\n\n_No response_\n\n### Axios Version\n\n1.5.0\n\n### Adapter Version\n\nhttp\n\n### Browser\n\nchrome\n\n### Browser Version\n\n_No response_\n\n### Node.js Version\n\n18\n\n### OS\n\nmac os\n\n### Additional Library Versions\n\n_No response_\n\n### Additional context/Screenshots\n\n_No response_\n\n</pr_description>\n\n<instructions>\n# Task Instructions\n\n## Overview\n\nYou're a software engineer interacting continuously with a computer by submitting commands.\nYou'll be helping implement necessary changes to meet requirements in the PR description.\nYour task is specifically to make changes to non-test files in the current directory in order to fix the issue described in the PR description in a way that is general and consistent with the codebase.\n<IMPORTANT>This is an interactive process where you will think and issue AT LEAST ONE command, see the result, then think and issue your next command(s).</important>\n\nFor each response:\n\n1. Include a THOUGHT section explaining your reasoning and what you're trying to accomplish\n2. Provide one or more bash tool calls to execute\n\n## Important Boundaries\n\n- MODIFY: Regular source code files in /testbed (this is the working directory for all your subsequent commands)\n- DO NOT MODIFY: Tests, configuration files (pyproject.toml, setup.cfg, etc.)\n\n## Recommended Workflow\n\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n\n## Command Execution Rules\n\nYou are operating in an environment where\n\n1. You issue at least one command\n3. The system executes the command(s) in a subshell\n4. You see the result(s)\n5. You write your next command(s)\n\nEach response should include:\n\n1. **Reasoning text** where you explain your analysis and plan\n2. At least one tool call with your command\n\n**CRITICAL REQUIREMENTS:**\n\n- Your response SHOULD include reasoning text explaining what you're doing\n- Your response MUST include AT LEAST ONE bash tool call. You can make MULTIPLE tool calls in a single response when the commands are independent (e.g., searching multiple files, reading different parts of the codebase).\n- Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n- However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files\n\nExample of a CORRECT response:\n<example_response>\nI need to understand the Builder-related code. Let me find relevant files and check the project structure.\n\n[Makes multiple bash tool calls: {\"command\": \"ls -la\"}, {\"command\": \"find src -name '*.java' | grep -i builder\"}, {\"command\": \"cat README.md | head -50\"}]\n</example_response>\n\n## Environment Details\n\n- You have a full Linux shell environment\n- Always use non-interactive flags (-y, -f) for commands\n- Avoid interactive tools like vi, nano, or any that require user input\n- You can use bash commands or invoke any tool that is available in the environment\n- You can also create new tools or scripts to help you with the task\n- If a tool isn't available, you can also install it\n\n## Submission\n\nWhen you've completed your work, you MUST submit your changes as a git patch.\nFollow these steps IN ORDER, with SEPARATE commands:\n\nStep 1: Create the patch file\nRun `git diff -- path/to/file1 path/to/file2 > patch.txt` listing only the source files you modified.\nDo NOT commit your changes.\n\n<IMPORTANT>\nThe patch must only contain changes to the specific source files you modified to fix the issue.\nDo not submit file creations or changes to any of the following files:\n\n- test and reproduction files\n- helper scripts, tests, or tools that you created\n- installation, build, packaging, configuration, or setup scripts unless they are directly part of the issue you were fixing (you can assume that the environment is already set up for your client)\n- binary or compiled files\n</IMPORTANT>\n\nStep 2: Verify your patch\nInspect patch.txt to confirm it only contains your intended changes and headers show `--- a/` and `+++ b/` paths.\n\nStep 3: Submit (EXACT command required)\nYou MUST use this EXACT command to submit:\n\n```bash\necho COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt\n```\n\nIf the command fails (nonzero exit status), it will not submit.\n\n<CRITICAL>\n- Creating/viewing the patch and submitting it MUST be separate commands (not combined with &&).\n- If you modify patch.txt after verifying, you SHOULD verify again before submitting.\n- You CANNOT continue working (reading, editing, testing) in any way on this task after submitting.\n</CRITICAL>\n</instructions>"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Let me analyze the PR description to understand the issue:\n\n1. The bug is about the `content-encoding` header not being automatically converted to lowercase\n2. Services respond with headers like 'Gzip', 'GZIP', 'GZip' instead of lowercase 'gzip'\n3. Axios doesn't decompress content when the header is not in lowercase\n4. The issue is that header values should be case-insensitive according to HTTP specs\n\nLet me start by exploring the codebase to understand how axios handles the content-encoding header.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_b983242144b84710af092cf0",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\": \"find /testbed -type f -name \\\"*.js\\\" | head -20\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Let me analyze the PR description to understand the issue:\n\n1. The bug is about the `content-encoding` header not being automatically converted to lowercase\n2. Services respond with headers like 'Gzip', 'GZIP', 'GZip' instead of lowercase 'gzip'\n3. Axios doesn't decompress content when the header is not in lowercase\n4. The issue is that header values should be case-insensitive according to HTTP specs\n\nLet me start by exploring the codebase to understand how axios handles the content-encoding header."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "find /testbed -type f -name \"*.js\" | head -20",
+            "tool_call_id": "call_b983242144b84710af092cf0"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890309-WQUgDRJuiwEnUt5s4R7j",
+          "provider": "Parasail",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890309,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Let me analyze the PR description to understand the issue:\n\n1. The bug is about the `content-encoding` header not being automatically converted to lowercase\n2. Services respond with headers like 'Gzip', 'GZIP', 'GZip' instead of lowercase 'gzip'\n3. Axios doesn't decompress content when the header is not in lowercase\n4. The issue is that header values should be case-insensitive according to HTTP specs\n\nLet me start by exploring the codebase to understand how axios handles the content-encoding header.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_b983242144b84710af092cf0",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\": \"find /testbed -type f -name \\\"*.js\\\" | head -20\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Let me analyze the PR description to understand the issue:\n\n1. The bug is about the `content-encoding` header not being automatically converted to lowercase\n2. Services respond with headers like 'Gzip', 'GZIP', 'GZip' instead of lowercase 'gzip'\n3. Axios doesn't decompress content when the header is not in lowercase\n4. The issue is that header values should be case-insensitive according to HTTP specs\n\nLet me start by exploring the codebase to understand how axios handles the content-encoding header."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1343,
+            "completion_tokens": 135,
+            "total_tokens": 1478,
+            "cost": 0.001775,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.001775,
+              "upstream_inference_prompt_cost": 0.001343,
+              "upstream_inference_completions_cost": 0.000432
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 132,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.001775,
+        "timestamp": 1770890324.222103
+      }
+    },
+    {
+      "content": "/testbed/bin/pr.js\n/testbed/bin/injectContributorsList.js\n/testbed/bin/check-build-version.js\n/testbed/bin/helpers/colorize.js\n/testbed/bin/githubAPI.js\n/testbed/bin/contributors.js\n/testbed/bin/ssl_hotfix.js\n/testbed/gulpfile.js\n/testbed/webpack.config.js\n/testbed/rollup.config.js\n/testbed/sandbox/server.js\n/testbed/sandbox/client.js\n/testbed/dist/axios.js\n/testbed/dist/esm/axios.js\n/testbed/dist/esm/axios.min.js\n/testbed/dist/axios.min.js\n/testbed/index.js\n/testbed/node_modules/base64-js/base64js.min.js\n/testbed/node_modules/base64-js/index.js\n/testbed/node_modules/read-pkg-up/index.js\n[exit code 0]",
+      "extra": {
+        "raw_output": "/testbed/bin/pr.js\n/testbed/bin/injectContributorsList.js\n/testbed/bin/check-build-version.js\n/testbed/bin/helpers/colorize.js\n/testbed/bin/githubAPI.js\n/testbed/bin/contributors.js\n/testbed/bin/ssl_hotfix.js\n/testbed/gulpfile.js\n/testbed/webpack.config.js\n/testbed/rollup.config.js\n/testbed/sandbox/server.js\n/testbed/sandbox/client.js\n/testbed/dist/axios.js\n/testbed/dist/esm/axios.js\n/testbed/dist/esm/axios.min.js\n/testbed/dist/axios.min.js\n/testbed/index.js\n/testbed/node_modules/base64-js/base64js.min.js\n/testbed/node_modules/base64-js/index.js\n/testbed/node_modules/read-pkg-up/index.js\n",
+        "returncode": 0,
+        "timestamp": 1770890324.2747629,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_b983242144b84710af092cf0",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Let me explore the structure of the project to understand better where the relevant code might be.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_723424ba1b33401bacb63e5d",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\": \"ls -la /testbed\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Let me explore the structure of the project to understand better where the relevant code might be."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "ls -la /testbed",
+            "tool_call_id": "call_723424ba1b33401bacb63e5d"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890324-TpbcxpyjZnAS8IHIurKh",
+          "provider": "Parasail",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890328,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Let me explore the structure of the project to understand better where the relevant code might be.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_723424ba1b33401bacb63e5d",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\": \"ls -la /testbed\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Let me explore the structure of the project to understand better where the relevant code might be."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1653,
+            "completion_tokens": 34,
+            "total_tokens": 1687,
+            "cost": 0.0017618,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0017618,
+              "upstream_inference_prompt_cost": 0.001653,
+              "upstream_inference_completions_cost": 0.0001088
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 25,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0017618,
+        "timestamp": 1770890332.202508
+      }
+    },
+    {
+      "content": "total 1888\ndrwxrwxrwx   13 root root    4096 Apr 26  2025 .\ndrwxr-xr-x    1 root root    4096 Feb 12 09:58 ..\n-rw-r--r--    1 root root     249 Apr 26  2025 .eslintrc.cjs\ndrwxrwxrwx    8 root root    4096 Apr 26  2025 .git\ndrwxrwxrwx    4 root root    4096 Apr 26  2025 .github\n-rw-r--r--    1 root root     161 Apr 26  2025 .gitignore\ndrwxr-xr-x    3 root root    4096 Apr 26  2025 .husky\n-rw-r--r--    1 root root     126 Apr 26  2025 .npmignore\n-rw-r--r--    1 root root   35677 Apr 26  2025 CHANGELOG.md\n-rw-r--r--    1 root root    5473 Apr 26  2025 CODE_OF_CONDUCT.md\n-rw-r--r--    1 root root    2941 Apr 26  2025 COLLABORATOR_GUIDE.md\n-rw-r--r--    1 root root    1294 Apr 26  2025 CONTRIBUTING.md\n-rw-r--r--    1 root root    3854 Apr 26  2025 ECOSYSTEM.md\n-rw-r--r--    1 root root    1084 Apr 26  2025 LICENSE\n-rw-r--r--    1 root root      37 Apr 26  2025 MIGRATION_GUIDE.md\n-rw-r--r--    1 root root   46512 Apr 26  2025 README.md\n-rw-r--r--    1 root root     290 Apr 26  2025 SECURITY.md\ndrwxrwxrwx    3 root root    4096 Apr 26  2025 bin\n-rw-r--r--    1 root root     634 Apr 26  2025 bower.json\ndrwxrwxrwx    5 root root    4096 Apr 26  2025 dist\ndrwxrwxrwx    9 root root    4096 Apr 26  2025 examples\n-rw-r--r--    1 root root    2557 Apr 26  2025 gulpfile.js\n-rw-r--r--    1 root root   17474 Apr 26  2025 index.d.cts\n-rw-r--r--    1 root root   17418 Apr 26  2025 index.d.ts\n-rw-r--r--    1 root root     681 Apr 26  2025 index.js\n-rw-r--r--    1 root root    7176 Apr 26  2025 karma.conf.cjs\ndrwxrwxrwx    9 root root    4096 Apr 26  2025 lib\ndrwxr-xr-x 1131 root root   36864 Apr 26  2025 node_modules\n-rw-r--r--    1 root root 1625098 Apr 26  2025 package-lock.json\n-rw-r--r--    1 root root    7604 Apr 26  2025 package.json\n-rw-r--r--    1 root root    2724 Apr 26  2025 rollup.config.js\ndrwxrwxrwx    2 root root    4096 Apr 26  2025 sandbox\ndrwxrwxrwx    2 root root    4096 Apr 26  2025 templates\ndrwxrwxrwx    6 root root    4096 Apr 26  2025 test\n-rw-r--r--    1 root root     141 Apr 26  2025 tsconfig.json\n-rw-r--r--    1 root root     167 Apr 26  2025 tslint.json\n-rw-r--r--    1 root root     573 Apr 26  2025 webpack.config.js\n[exit code 0]",
+      "extra": {
+        "raw_output": "total 1888\ndrwxrwxrwx   13 root root    4096 Apr 26  2025 .\ndrwxr-xr-x    1 root root    4096 Feb 12 09:58 ..\n-rw-r--r--    1 root root     249 Apr 26  2025 .eslintrc.cjs\ndrwxrwxrwx    8 root root    4096 Apr 26  2025 .git\ndrwxrwxrwx    4 root root    4096 Apr 26  2025 .github\n-rw-r--r--    1 root root     161 Apr 26  2025 .gitignore\ndrwxr-xr-x    3 root root    4096 Apr 26  2025 .husky\n-rw-r--r--    1 root root     126 Apr 26  2025 .npmignore\n-rw-r--r--    1 root root   35677 Apr 26  2025 CHANGELOG.md\n-rw-r--r--    1 root root    5473 Apr 26  2025 CODE_OF_CONDUCT.md\n-rw-r--r--    1 root root    2941 Apr 26  2025 COLLABORATOR_GUIDE.md\n-rw-r--r--    1 root root    1294 Apr 26  2025 CONTRIBUTING.md\n-rw-r--r--    1 root root    3854 Apr 26  2025 ECOSYSTEM.md\n-rw-r--r--    1 root root    1084 Apr 26  2025 LICENSE\n-rw-r--r--    1 root root      37 Apr 26  2025 MIGRATION_GUIDE.md\n-rw-r--r--    1 root root   46512 Apr 26  2025 README.md\n-rw-r--r--    1 root root     290 Apr 26  2025 SECURITY.md\ndrwxrwxrwx    3 root root    4096 Apr 26  2025 bin\n-rw-r--r--    1 root root     634 Apr 26  2025 bower.json\ndrwxrwxrwx    5 root root    4096 Apr 26  2025 dist\ndrwxrwxrwx    9 root root    4096 Apr 26  2025 examples\n-rw-r--r--    1 root root    2557 Apr 26  2025 gulpfile.js\n-rw-r--r--    1 root root   17474 Apr 26  2025 index.d.cts\n-rw-r--r--    1 root root   17418 Apr 26  2025 index.d.ts\n-rw-r--r--    1 root root     681 Apr 26  2025 index.js\n-rw-r--r--    1 root root    7176 Apr 26  2025 karma.conf.cjs\ndrwxrwxrwx    9 root root    4096 Apr 26  2025 lib\ndrwxr-xr-x 1131 root root   36864 Apr 26  2025 node_modules\n-rw-r--r--    1 root root 1625098 Apr 26  2025 package-lock.json\n-rw-r--r--    1 root root    7604 Apr 26  2025 package.json\n-rw-r--r--    1 root root    2724 Apr 26  2025 rollup.config.js\ndrwxrwxrwx    2 root root    4096 Apr 26  2025 sandbox\ndrwxrwxrwx    2 root root    4096 Apr 26  2025 templates\ndrwxrwxrwx    6 root root    4096 Apr 26  2025 test\n-rw-r--r--    1 root root     141 Apr 26  2025 tsconfig.json\n-rw-r--r--    1 root root     167 Apr 26  2025 tslint.json\n-rw-r--r--    1 root root     573 Apr 26  2025 webpack.config.js\n",
+        "returncode": 0,
+        "timestamp": 1770890332.2502484,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_723424ba1b33401bacb63e5d",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Let me explore the lib directory, which likely contains the main source code:",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_0215387e24c640869b6716ba",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\": \"ls -la /testbed/lib\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Let me explore the lib directory, which likely contains the main source code:"
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "ls -la /testbed/lib",
+            "tool_call_id": "call_0215387e24c640869b6716ba"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890332-ml5yKedR85OhP5NiXVpB",
+          "provider": "Parasail",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890332,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Let me explore the lib directory, which likely contains the main source code:",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_0215387e24c640869b6716ba",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\": \"ls -la /testbed/lib\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Let me explore the lib directory, which likely contains the main source code:"
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 2667,
+            "completion_tokens": 32,
+            "total_tokens": 2699,
+            "cost": 0.0027694,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 128,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0027694,
+              "upstream_inference_prompt_cost": 0.002667,
+              "upstream_inference_completions_cost": 0.0001024
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 20,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0027694,
+        "timestamp": 1770890335.5957046
+      }
+    },
+    {
+      "content": "total 60\ndrwxrwxrwx  9 root root  4096 Apr 26  2025 .\ndrwxrwxrwx 13 root root  4096 Apr 26  2025 ..\ndrwxrwxrwx  2 root root  4096 Apr 26  2025 adapters\n-rw-r--r--  1 root root  2549 Apr 26  2025 axios.js\ndrwxrwxrwx  2 root root  4096 Apr 26  2025 cancel\ndrwxrwxrwx  2 root root  4096 Apr 26  2025 core\ndrwxrwxrwx  2 root root  4096 Apr 26  2025 defaults\ndrwxrwxrwx  3 root root  4096 Apr 26  2025 env\ndrwxrwxrwx  2 root root  4096 Apr 26  2025 helpers\ndrwxrwxrwx  4 root root  4096 Apr 26  2025 platform\n-rw-r--r--  1 root root 17495 Apr 26  2025 utils.js\n[exit code 0]",
+      "extra": {
+        "raw_output": "total 60\ndrwxrwxrwx  9 root root  4096 Apr 26  2025 .\ndrwxrwxrwx 13 root root  4096 Apr 26  2025 ..\ndrwxrwxrwx  2 root root  4096 Apr 26  2025 adapters\n-rw-r--r--  1 root root  2549 Apr 26  2025 axios.js\ndrwxrwxrwx  2 root root  4096 Apr 26  2025 cancel\ndrwxrwxrwx  2 root root  4096 Apr 26  2025 core\ndrwxrwxrwx  2 root root  4096 Apr 26  2025 defaults\ndrwxrwxrwx  3 root root  4096 Apr 26  2025 env\ndrwxrwxrwx  2 root root  4096 Apr 26  2025 helpers\ndrwxrwxrwx  4 root root  4096 Apr 26  2025 platform\n-rw-r--r--  1 root root 17495 Apr 26  2025 utils.js\n",
+        "returncode": 0,
+        "timestamp": 1770890335.6455498,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_0215387e24c640869b6716ba",
+      "role": "tool"
+    },
+    {
+      "role": "user",
+      "content": "Tool call error. Every response needs to use the 'bash' tool at least once to execute commands.\n\nCall the bash tool with your command as the argument:\n- Tool: bash\n- Arguments: {\"command\": \"your_command_here\"}\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that).",
+      "extra": {
+        "interrupt_type": "FormatError"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Let me search for files that handle content-encoding or decompression in the axios library. The issue is that the `content-encoding` header should be case-insensitive when checking for compression.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_416d650df7db4362a55f312d",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\": \"grep -r \\\"content-encoding\\\" /testbed/lib --include=\\\"*.js\\\" -l\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Let me search for files that handle content-encoding or decompression in the axios library. The issue is that the `content-encoding` header should be case-insensitive when checking for compression."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "grep -r \"content-encoding\" /testbed/lib --include=\"*.js\" -l",
+            "tool_call_id": "call_416d650df7db4362a55f312d"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890341-IHlwB448qX9q9pRyJa9g",
+          "provider": "Friendli",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890341,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Let me search for files that handle content-encoding or decompression in the axios library. The issue is that the `content-encoding` header should be case-insensitive when checking for compression.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_416d650df7db4362a55f312d",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\": \"grep -r \\\"content-encoding\\\" /testbed/lib --include=\\\"*.js\\\" -l\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Let me search for files that handle content-encoding or decompression in the axios library. The issue is that the `content-encoding` header should be case-insensitive when checking for compression."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 2923,
+            "completion_tokens": 69,
+            "total_tokens": 2992,
+            "cost": 0.0031438,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0031438,
+              "upstream_inference_prompt_cost": 0.002923,
+              "upstream_inference_completions_cost": 0.0002208
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 50,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0031438,
+        "timestamp": 1770890346.1933157
+      }
+    },
+    {
+      "content": "/testbed/lib/adapters/http.js\n[exit code 0]",
+      "extra": {
+        "raw_output": "/testbed/lib/adapters/http.js\n",
+        "returncode": 0,
+        "timestamp": 1770890346.2912583,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_416d650df7db4362a55f312d",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Let me look at the http.js file to understand how content-encoding is being handled.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_1fe8b5c2d07d49b68d12d021",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\": \"cat /testbed/lib/adapters/http.js\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Let me look at the http.js file to understand how content-encoding is being handled."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cat /testbed/lib/adapters/http.js",
+            "tool_call_id": "call_1fe8b5c2d07d49b68d12d021"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890346-ftOF65qTEkLRc07XMRyJ",
+          "provider": "Parasail",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890346,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Let me look at the http.js file to understand how content-encoding is being handled.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_1fe8b5c2d07d49b68d12d021",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\": \"cat /testbed/lib/adapters/http.js\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Let me look at the http.js file to understand how content-encoding is being handled."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 3010,
+            "completion_tokens": 37,
+            "total_tokens": 3047,
+            "cost": 0.0031284,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0031284,
+              "upstream_inference_prompt_cost": 0.00301,
+              "upstream_inference_completions_cost": 0.0001184
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 21,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0031284,
+        "timestamp": 1770890364.4366028
+      }
+    },
+    {
+      "content": "'use strict';\n\nimport utils from './../utils.js';\nimport settle from './../core/settle.js';\nimport buildFullPath from '../core/buildFullPath.js';\nimport buildURL from './../helpers/buildURL.js';\nimport {getProxyForUrl} from 'proxy-from-env';\nimport http from 'http';\nimport https from 'https';\nimport util from 'util';\nimport followRedirects from 'follow-redirects';\nimport zlib from 'zlib';\nimport {VERSION} from '../env/data.js';\nimport transitionalDefaults from '../defaults/transitional.js';\nimport AxiosError from '../core/AxiosError.js';\nimport CanceledError from '../cancel/CanceledError.js';\nimport platform from '../platform/index.js';\nimport fromDataURI from '../helpers/fromDataURI.js';\nimport stream from 'stream';\nimport AxiosHeaders from '../core/AxiosHeaders.js';\nimport AxiosTransformStream from '../helpers/AxiosTransformStream.js';\nimport EventEmitter from 'events';\nimport formDataToStream from \"../helpers/formDataToStream.js\";\nimport readBlob from \"../helpers/readBlob.js\";\nimport ZlibHeaderTransformStream from '../helpers/ZlibHeaderTransformStream.js';\nimport callbackify from \"../helpers/callbackify.js\";\n\nconst zlibOptions = {\n  flush: zlib.constants.Z_SYNC_FLUSH,\n  finishFlush: zlib.constants.Z_SYNC_FLUSH\n};\n\nconst brotliOptions = {\n  flush: zlib.constants.BROTLI_OPERATION_FLUSH,\n  finishFlush: zlib.constants.BROTLI_OPERATION_FLUSH\n}\n\nconst isBrotliSupported = utils.isFunction(zlib.createBrotliDecompress);\n\nconst {http: httpFollow, https: httpsFollow} = followRedirects;\n\nconst isHttps = /https:?/;\n\nconst supportedProtocols = platform.protocols.map(protocol => {\n  return protocol + ':';\n});\n\n/**\n * If the proxy or config beforeRedirects functions are defined, call them with the options\n * object.\n *\n * @param {Object<string, any>} options - The options object that was passed to the request.\n *\n * @returns {Object<string, any>}\n */\nfunction dispatchBeforeRedirect(options) {\n  if (options.beforeRedirects.proxy) {\n    options.beforeRedirects.proxy(options);\n  }\n  if (options.beforeRedirects.config) {\n    options.beforeRedirects.config(options);\n  }\n}\n\n/**\n * If the proxy or config afterRedirects functions are defined, call them with the options\n *\n * @param {http.ClientRequestArgs} options\n * @param {AxiosProxyConfig} configProxy configuration from Axios options object\n * @param {string} location\n *\n * @returns {http.ClientRequestArgs}\n */\nfunction setProxy(options, configProxy, location) {\n  let proxy = configProxy;\n  if (!proxy && proxy !== false) {\n    const proxyUrl = getProxyForUrl(location);\n    if (proxyUrl) {\n      proxy = new URL(proxyUrl);\n    }\n  }\n  if (proxy) {\n    // Basic proxy authorization\n    if (proxy.username) {\n      proxy.auth = (proxy.username || '') + ':' + (proxy.password || '');\n    }\n\n    if (proxy.auth) {\n      // Support proxy auth object form\n      if (proxy.auth.username || proxy.auth.password) {\n        proxy.auth = (proxy.auth.username || '') + ':' + (proxy.auth.password || '');\n      }\n      const base64 = Buffer\n        .from(proxy.auth, 'utf8')\n        .toString('base64');\n      options.headers['Proxy-Authorization'] = 'Basic ' + base64;\n    }\n\n    options.headers.host = options.hostname + (options.port ? ':' + options.port : '');\n    const proxyHost = proxy.hostname || proxy.host;\n    options.hostname = proxyHost;\n    // Replace 'host' since options is not a URL object\n    options.host = proxyHost;\n    options.port = proxy.port;\n    options.path = location;\n    if (proxy.protocol) {\n      options.protocol = proxy.protocol.includes(':') ? proxy.protocol : `${proxy.protocol}:`;\n    }\n  }\n\n  options.beforeRedirects.proxy = function beforeRedirect(redirectOptions) {\n    // Configure proxy for redirected request, passing the original config proxy to apply\n    // the exact same logic as if the redirected request was performed by axios directly.\n    setProxy(redirectOptions, configProxy, redirectOptions.href);\n  };\n}\n\nconst isHttpAdapterSupported = typeof process !== 'undefined' && utils.kindOf(process) === 'process';\n\n// temporary hotfix\n\nconst wrapAsync = (asyncExecutor) => {\n  return new Promise((resolve, reject) => {\n    let onDone;\n    let isDone;\n\n    const done = (value, isRejected) => {\n      if (isDone) return;\n      isDone = true;\n      onDone && onDone(value, isRejected);\n    }\n\n    const _resolve = (value) => {\n      done(value);\n      resolve(value);\n    };\n\n    const _reject = (reason) => {\n      done(reason, true);\n      reject(reason);\n    }\n\n    asyncExecutor(_resolve, _reject, (onDoneHandler) => (onDone = onDoneHandler)).catch(_reject);\n  })\n};\n\n/*eslint consistent-return:0*/\nexport default isHttpAdapterSupported && function httpAdapter(config) {\n  return wrapAsync(async function dispatchHttpRequest(resolve, reject, onDone) {\n    let {data, lookup, family} = config;\n    const {responseType, responseEncoding} = config;\n    const method = config.method.toUpperCase();\n    let isDone;\n    let rejected = false;\n    let req;\n\n    if (lookup && utils.isAsyncFn(lo\n... [11542 characters elided] ...\nesponseStream.on('data', function handleStreamData(chunk) {\n          responseBuffer.push(chunk);\n          totalResponseBytes += chunk.length;\n\n          // make sure the content length is not over the maxContentLength if specified\n          if (config.maxContentLength > -1 && totalResponseBytes > config.maxContentLength) {\n            // stream.destroy() emit aborted event before calling reject() on Node.js v16\n            rejected = true;\n            responseStream.destroy();\n            reject(new AxiosError('maxContentLength size of ' + config.maxContentLength + ' exceeded',\n              AxiosError.ERR_BAD_RESPONSE, config, lastRequest));\n          }\n        });\n\n        responseStream.on('aborted', function handlerStreamAborted() {\n          if (rejected) {\n            return;\n          }\n\n          const err = new AxiosError(\n            'maxContentLength size of ' + config.maxContentLength + ' exceeded',\n            AxiosError.ERR_BAD_RESPONSE,\n            config,\n            lastRequest\n          );\n          responseStream.destroy(err);\n          reject(err);\n        });\n\n        responseStream.on('error', function handleStreamError(err) {\n          if (req.destroyed) return;\n          reject(AxiosError.from(err, null, config, lastRequest));\n        });\n\n        responseStream.on('end', function handleStreamEnd() {\n          try {\n            let responseData = responseBuffer.length === 1 ? responseBuffer[0] : Buffer.concat(responseBuffer);\n            if (responseType !== 'arraybuffer') {\n              responseData = responseData.toString(responseEncoding);\n              if (!responseEncoding || responseEncoding === 'utf8') {\n                responseData = utils.stripBOM(responseData);\n              }\n            }\n            response.data = responseData;\n          } catch (err) {\n            reject(AxiosError.from(err, null, config, response.request, response));\n          }\n          settle(resolve, reject, response);\n        });\n      }\n\n      emitter.once('abort', err => {\n        if (!responseStream.destroyed) {\n          responseStream.emit('error', err);\n          responseStream.destroy();\n        }\n      });\n    });\n\n    emitter.once('abort', err => {\n      reject(err);\n      req.destroy(err);\n    });\n\n    // Handle errors\n    req.on('error', function handleRequestError(err) {\n      // @todo remove\n      // if (req.aborted && err.code !== AxiosError.ERR_FR_TOO_MANY_REDIRECTS) return;\n      reject(AxiosError.from(err, null, config, req));\n    });\n\n    // set tcp keep alive to prevent drop connection by peer\n    req.on('socket', function handleRequestSocket(socket) {\n      // default interval of sending ack packet is 1 minute\n      socket.setKeepAlive(true, 1000 * 60);\n    });\n\n    // Handle request timeout\n    if (config.timeout) {\n      // This is forcing a int timeout to avoid problems if the `req` interface doesn't handle other types.\n      const timeout = parseInt(config.timeout, 10);\n\n      if (Number.isNaN(timeout)) {\n        reject(new AxiosError(\n          'error trying to parse `config.timeout` to int',\n          AxiosError.ERR_BAD_OPTION_VALUE,\n          config,\n          req\n        ));\n\n        return;\n      }\n\n      // Sometime, the response will be very slow, and does not respond, the connect event will be block by event loop system.\n      // And timer callback will be fired, and abort() will be invoked before connection, then get \"socket hang up\" and code ECONNRESET.\n      // At this time, if we have a large number of request, nodejs will hang up some socket on background. and the number will up and up.\n      // And then these socket which be hang up will devouring CPU little by little.\n      // ClientRequest.setTimeout will be fired on the specify milliseconds, and can make sure that abort() will be fired after connect.\n      req.setTimeout(timeout, function handleRequestTimeout() {\n        if (isDone) return;\n        let timeoutErrorMessage = config.timeout ? 'timeout of ' + config.timeout + 'ms exceeded' : 'timeout exceeded';\n        const transitional = config.transitional || transitionalDefaults;\n        if (config.timeoutErrorMessage) {\n          timeoutErrorMessage = config.timeoutErrorMessage;\n        }\n        reject(new AxiosError(\n          timeoutErrorMessage,\n          transitional.clarifyTimeoutError ? AxiosError.ETIMEDOUT : AxiosError.ECONNABORTED,\n          config,\n          req\n        ));\n        abort();\n      });\n    }\n\n\n    // Send the request\n    if (utils.isStream(data)) {\n      let ended = false;\n      let errored = false;\n\n      data.on('end', () => {\n        ended = true;\n      });\n\n      data.once('error', err => {\n        errored = true;\n        req.destroy(err);\n      });\n\n      data.on('close', () => {\n        if (!ended && !errored) {\n          abort(new CanceledError('Request stream has been aborted', config, req));\n        }\n      });\n\n      data.pipe(req);\n    } else {\n      req.end(data);\n    }\n  });\n}\n\nexport const __setProxy = setProxy;\n[exit code 0]",
+      "extra": {
+        "raw_output": "'use strict';\n\nimport utils from './../utils.js';\nimport settle from './../core/settle.js';\nimport buildFullPath from '../core/buildFullPath.js';\nimport buildURL from './../helpers/buildURL.js';\nimport {getProxyForUrl} from 'proxy-from-env';\nimport http from 'http';\nimport https from 'https';\nimport util from 'util';\nimport followRedirects from 'follow-redirects';\nimport zlib from 'zlib';\nimport {VERSION} from '../env/data.js';\nimport transitionalDefaults from '../defaults/transitional.js';\nimport AxiosError from '../core/AxiosError.js';\nimport CanceledError from '../cancel/CanceledError.js';\nimport platform from '../platform/index.js';\nimport fromDataURI from '../helpers/fromDataURI.js';\nimport stream from 'stream';\nimport AxiosHeaders from '../core/AxiosHeaders.js';\nimport AxiosTransformStream from '../helpers/AxiosTransformStream.js';\nimport EventEmitter from 'events';\nimport formDataToStream from \"../helpers/formDataToStream.js\";\nimport readBlob from \"../helpers/readBlob.js\";\nimport ZlibHeaderTransformStream from '../helpers/ZlibHeaderTransformStream.js';\nimport callbackify from \"../helpers/callbackify.js\";\n\nconst zlibOptions = {\n  flush: zlib.constants.Z_SYNC_FLUSH,\n  finishFlush: zlib.constants.Z_SYNC_FLUSH\n};\n\nconst brotliOptions = {\n  flush: zlib.constants.BROTLI_OPERATION_FLUSH,\n  finishFlush: zlib.constants.BROTLI_OPERATION_FLUSH\n}\n\nconst isBrotliSupported = utils.isFunction(zlib.createBrotliDecompress);\n\nconst {http: httpFollow, https: httpsFollow} = followRedirects;\n\nconst isHttps = /https:?/;\n\nconst supportedProtocols = platform.protocols.map(protocol => {\n  return protocol + ':';\n});\n\n/**\n * If the proxy or config beforeRedirects functions are defined, call them with the options\n * object.\n *\n * @param {Object<string, any>} options - The options object that was passed to the request.\n *\n * @returns {Object<string, any>}\n */\nfunction dispatchBeforeRedirect(options) {\n  if (options.beforeRedirects.proxy) {\n    options.beforeRedirects.proxy(options);\n  }\n  if (options.beforeRedirects.config) {\n    options.beforeRedirects.config(options);\n  }\n}\n\n/**\n * If the proxy or config afterRedirects functions are defined, call them with the options\n *\n * @param {http.ClientRequestArgs} options\n * @param {AxiosProxyConfig} configProxy configuration from Axios options object\n * @param {string} location\n *\n * @returns {http.ClientRequestArgs}\n */\nfunction setProxy(options, configProxy, location) {\n  let proxy = configProxy;\n  if (!proxy && proxy !== false) {\n    const proxyUrl = getProxyForUrl(location);\n    if (proxyUrl) {\n      proxy = new URL(proxyUrl);\n    }\n  }\n  if (proxy) {\n    // Basic proxy authorization\n    if (proxy.username) {\n      proxy.auth = (proxy.username || '') + ':' + (proxy.password || '');\n    }\n\n    if (proxy.auth) {\n      // Support proxy auth object form\n      if (proxy.auth.username || proxy.auth.password) {\n        proxy.auth = (proxy.auth.username || '') + ':' + (proxy.auth.password || '');\n      }\n      const base64 = Buffer\n        .from(proxy.auth, 'utf8')\n        .toString('base64');\n      options.headers['Proxy-Authorization'] = 'Basic ' + base64;\n    }\n\n    options.headers.host = options.hostname + (options.port ? ':' + options.port : '');\n    const proxyHost = proxy.hostname || proxy.host;\n    options.hostname = proxyHost;\n    // Replace 'host' since options is not a URL object\n    options.host = proxyHost;\n    options.port = proxy.port;\n    options.path = location;\n    if (proxy.protocol) {\n      options.protocol = proxy.protocol.includes(':') ? proxy.protocol : `${proxy.protocol}:`;\n    }\n  }\n\n  options.beforeRedirects.proxy = function beforeRedirect(redirectOptions) {\n    // Configure proxy for redirected request, passing the original config proxy to apply\n    // the exact same logic as if the redirected request was performed by axios directly.\n    setProxy(redirectOptions, configProxy, redirectOptions.href);\n  };\n}\n\nconst isHttpAdapterSupported = typeof process !== 'undefined' && utils.kindOf(process) === 'process';\n\n// temporary hotfix\n\nconst wrapAsync = (asyncExecutor) => {\n  return new Promise((resolve, reject) => {\n    let onDone;\n    let isDone;\n\n    const done = (value, isRejected) => {\n      if (isDone) return;\n      isDone = true;\n      onDone && onDone(value, isRejected);\n    }\n\n    const _resolve = (value) => {\n      done(value);\n      resolve(value);\n    };\n\n    const _reject = (reason) => {\n      done(reason, true);\n      reject(reason);\n    }\n\n    asyncExecutor(_resolve, _reject, (onDoneHandler) => (onDone = onDoneHandler)).catch(_reject);\n  })\n};\n\n/*eslint consistent-return:0*/\nexport default isHttpAdapterSupported && function httpAdapter(config) {\n  return wrapAsync(async function dispatchHttpRequest(resolve, reject, onDone) {\n    let {data, lookup, family} = config;\n    const {responseType, responseEncoding} = config;\n    const method = config.method.toUpperCase();\n    let isDone;\n    let rejected = false;\n    let req;\n\n    if (lookup && utils.isAsyncFn(lookup)) {\n      lookup = callbackify(lookup, (entry) => {\n        if(utils.isString(entry)) {\n          entry = [entry, entry.indexOf('.') < 0 ? 6 : 4]\n        } else if (!utils.isArray(entry)) {\n          throw new TypeError('lookup async function must return an array [ip: string, family: number]]')\n        }\n        return entry;\n      })\n    }\n\n    // temporary internal emitter until the AxiosRequest class will be implemented\n    const emitter = new EventEmitter();\n\n    const onFinished = () => {\n      if (config.cancelToken) {\n        config.cancelToken.unsubscribe(abort);\n      }\n\n      if (config.signal) {\n        config.signal.removeEventListener('abort', abort);\n      }\n\n      emitter.removeAllListeners();\n    }\n\n    onDone((value, isRejected) => {\n      isDone = true;\n      if (isRejected) {\n        rejected = true;\n        onFinished();\n      }\n    });\n\n    function abort(reason) {\n      emitter.emit('abort', !reason || reason.type ? new CanceledError(null, config, req) : reason);\n    }\n\n    emitter.once('abort', reject);\n\n    if (config.cancelToken || config.signal) {\n      config.cancelToken && config.cancelToken.subscribe(abort);\n      if (config.signal) {\n        config.signal.aborted ? abort() : config.signal.addEventListener('abort', abort);\n      }\n    }\n\n    // Parse url\n    const fullPath = buildFullPath(config.baseURL, config.url);\n    const parsed = new URL(fullPath, 'http://localhost');\n    const protocol = parsed.protocol || supportedProtocols[0];\n\n    if (protocol === 'data:') {\n      let convertedData;\n\n      if (method !== 'GET') {\n        return settle(resolve, reject, {\n          status: 405,\n          statusText: 'method not allowed',\n          headers: {},\n          config\n        });\n      }\n\n      try {\n        convertedData = fromDataURI(config.url, responseType === 'blob', {\n          Blob: config.env && config.env.Blob\n        });\n      } catch (err) {\n        throw AxiosError.from(err, AxiosError.ERR_BAD_REQUEST, config);\n      }\n\n      if (responseType === 'text') {\n        convertedData = convertedData.toString(responseEncoding);\n\n        if (!responseEncoding || responseEncoding === 'utf8') {\n          convertedData = utils.stripBOM(convertedData);\n        }\n      } else if (responseType === 'stream') {\n        convertedData = stream.Readable.from(convertedData);\n      }\n\n      return settle(resolve, reject, {\n        data: convertedData,\n        status: 200,\n        statusText: 'OK',\n        headers: new AxiosHeaders(),\n        config\n      });\n    }\n\n    if (supportedProtocols.indexOf(protocol) === -1) {\n      return reject(new AxiosError(\n        'Unsupported protocol ' + protocol,\n        AxiosError.ERR_BAD_REQUEST,\n        config\n      ));\n    }\n\n    const headers = AxiosHeaders.from(config.headers).normalize();\n\n    // Set User-Agent (required by some servers)\n    // See https://github.com/axios/axios/issues/69\n    // User-Agent is specified; handle case where no UA header is desired\n    // Only set header if it hasn't been set in config\n    headers.set('User-Agent', 'axios/' + VERSION, false);\n\n    const onDownloadProgress = config.onDownloadProgress;\n    const onUploadProgress = config.onUploadProgress;\n    const maxRate = config.maxRate;\n    let maxUploadRate = undefined;\n    let maxDownloadRate = undefined;\n\n    // support for spec compliant FormData objects\n    if (utils.isSpecCompliantForm(data)) {\n      const userBoundary = headers.getContentType(/boundary=([-_\\w\\d]{10,70})/i);\n\n      data = formDataToStream(data, (formHeaders) => {\n        headers.set(formHeaders);\n      }, {\n        tag: `axios-${VERSION}-boundary`,\n        boundary: userBoundary && userBoundary[1] || undefined\n      });\n      // support for https://www.npmjs.com/package/form-data api\n    } else if (utils.isFormData(data) && utils.isFunction(data.getHeaders)) {\n      headers.set(data.getHeaders());\n\n      if (!headers.hasContentLength()) {\n        try {\n          const knownLength = await util.promisify(data.getLength).call(data);\n          Number.isFinite(knownLength) && knownLength >= 0 && headers.setContentLength(knownLength);\n          /*eslint no-empty:0*/\n        } catch (e) {\n        }\n      }\n    } else if (utils.isBlob(data)) {\n      data.size && headers.setContentType(data.type || 'application/octet-stream');\n      headers.setContentLength(data.size || 0);\n      data = stream.Readable.from(readBlob(data));\n    } else if (data && !utils.isStream(data)) {\n      if (Buffer.isBuffer(data)) {\n        // Nothing to do...\n      } else if (utils.isArrayBuffer(data)) {\n        data = Buffer.from(new Uint8Array(data));\n      } else if (utils.isString(data)) {\n        data = Buffer.from(data, 'utf-8');\n      } else {\n        return reject(new AxiosError(\n          'Data after transformation must be a string, an ArrayBuffer, a Buffer, or a Stream',\n          AxiosError.ERR_BAD_REQUEST,\n          config\n        ));\n      }\n\n      // Add Content-Length header if data exists\n      headers.setContentLength(data.length, false);\n\n      if (config.maxBodyLength > -1 && data.length > config.maxBodyLength) {\n        return reject(new AxiosError(\n          'Request body larger than maxBodyLength limit',\n          AxiosError.ERR_BAD_REQUEST,\n          config\n        ));\n      }\n    }\n\n    const contentLength = utils.toFiniteNumber(headers.getContentLength());\n\n    if (utils.isArray(maxRate)) {\n      maxUploadRate = maxRate[0];\n      maxDownloadRate = maxRate[1];\n    } else {\n      maxUploadRate = maxDownloadRate = maxRate;\n    }\n\n    if (data && (onUploadProgress || maxUploadRate)) {\n      if (!utils.isStream(data)) {\n        data = stream.Readable.from(data, {objectMode: false});\n      }\n\n      data = stream.pipeline([data, new AxiosTransformStream({\n        length: contentLength,\n        maxRate: utils.toFiniteNumber(maxUploadRate)\n      })], utils.noop);\n\n      onUploadProgress && data.on('progress', progress => {\n        onUploadProgress(Object.assign(progress, {\n          upload: true\n        }));\n      });\n    }\n\n    // HTTP basic authentication\n    let auth = undefined;\n    if (config.auth) {\n      const username = config.auth.username || '';\n      const password = config.auth.password || '';\n      auth = username + ':' + password;\n    }\n\n    if (!auth && parsed.username) {\n      const urlUsername = parsed.username;\n      const urlPassword = parsed.password;\n      auth = urlUsername + ':' + urlPassword;\n    }\n\n    auth && headers.delete('authorization');\n\n    let path;\n\n    try {\n      path = buildURL(\n        parsed.pathname + parsed.search,\n        config.params,\n        config.paramsSerializer\n      ).replace(/^\\?/, '');\n    } catch (err) {\n      const customErr = new Error(err.message);\n      customErr.config = config;\n      customErr.url = config.url;\n      customErr.exists = true;\n      return reject(customErr);\n    }\n\n    headers.set(\n      'Accept-Encoding',\n      'gzip, compress, deflate' + (isBrotliSupported ? ', br' : ''), false\n      );\n\n    const options = {\n      path,\n      method: method,\n      headers: headers.toJSON(),\n      agents: { http: config.httpAgent, https: config.httpsAgent },\n      auth,\n      protocol,\n      family,\n      beforeRedirect: dispatchBeforeRedirect,\n      beforeRedirects: {}\n    };\n\n    // cacheable-lookup integration hotfix\n    !utils.isUndefined(lookup) && (options.lookup = lookup);\n\n    if (config.socketPath) {\n      options.socketPath = config.socketPath;\n    } else {\n      options.hostname = parsed.hostname;\n      options.port = parsed.port;\n      setProxy(options, config.proxy, protocol + '//' + parsed.hostname + (parsed.port ? ':' + parsed.port : '') + options.path);\n    }\n\n    let transport;\n    const isHttpsRequest = isHttps.test(options.protocol);\n    options.agent = isHttpsRequest ? config.httpsAgent : config.httpAgent;\n    if (config.transport) {\n      transport = config.transport;\n    } else if (config.maxRedirects === 0) {\n      transport = isHttpsRequest ? https : http;\n    } else {\n      if (config.maxRedirects) {\n        options.maxRedirects = config.maxRedirects;\n      }\n      if (config.beforeRedirect) {\n        options.beforeRedirects.config = config.beforeRedirect;\n      }\n      transport = isHttpsRequest ? httpsFollow : httpFollow;\n    }\n\n    if (config.maxBodyLength > -1) {\n      options.maxBodyLength = config.maxBodyLength;\n    } else {\n      // follow-redirects does not skip comparison, so it should always succeed for axios -1 unlimited\n      options.maxBodyLength = Infinity;\n    }\n\n    if (config.insecureHTTPParser) {\n      options.insecureHTTPParser = config.insecureHTTPParser;\n    }\n\n    // Create the request\n    req = transport.request(options, function handleResponse(res) {\n      if (req.destroyed) return;\n\n      const streams = [res];\n\n      const responseLength = +res.headers['content-length'];\n\n      if (onDownloadProgress) {\n        const transformStream = new AxiosTransformStream({\n          length: utils.toFiniteNumber(responseLength),\n          maxRate: utils.toFiniteNumber(maxDownloadRate)\n        });\n\n        onDownloadProgress && transformStream.on('progress', progress => {\n          onDownloadProgress(Object.assign(progress, {\n            download: true\n          }));\n        });\n\n        streams.push(transformStream);\n      }\n\n      // decompress the response body transparently if required\n      let responseStream = res;\n\n      // return the last request in case of redirects\n      const lastRequest = res.req || req;\n\n      // if decompress disabled we should not decompress\n      if (config.decompress !== false && res.headers['content-encoding']) {\n        // if no content, but headers still say that it is encoded,\n        // remove the header not confuse downstream operations\n        if (method === 'HEAD' || res.statusCode === 204) {\n          delete res.headers['content-encoding'];\n        }\n\n        switch (res.headers['content-encoding']) {\n        /*eslint default-case:0*/\n        case 'gzip':\n        case 'x-gzip':\n        case 'compress':\n        case 'x-compress':\n          // add the unzipper to the body stream processing pipeline\n          streams.push(zlib.createUnzip(zlibOptions));\n\n          // remove the content-encoding in order to not confuse downstream operations\n          delete res.headers['content-encoding'];\n          break;\n        case 'deflate':\n          streams.push(new ZlibHeaderTransformStream());\n\n          // add the unzipper to the body stream processing pipeline\n          streams.push(zlib.createUnzip(zlibOptions));\n\n          // remove the content-encoding in order to not confuse downstream operations\n          delete res.headers['content-encoding'];\n          break;\n        case 'br':\n          if (isBrotliSupported) {\n            streams.push(zlib.createBrotliDecompress(brotliOptions));\n            delete res.headers['content-encoding'];\n          }\n        }\n      }\n\n      responseStream = streams.length > 1 ? stream.pipeline(streams, utils.noop) : streams[0];\n\n      const offListeners = stream.finished(responseStream, () => {\n        offListeners();\n        onFinished();\n      });\n\n      const response = {\n        status: res.statusCode,\n        statusText: res.statusMessage,\n        headers: new AxiosHeaders(res.headers),\n        config,\n        request: lastRequest\n      };\n\n      if (responseType === 'stream') {\n        response.data = responseStream;\n        settle(resolve, reject, response);\n      } else {\n        const responseBuffer = [];\n        let totalResponseBytes = 0;\n\n        responseStream.on('data', function handleStreamData(chunk) {\n          responseBuffer.push(chunk);\n          totalResponseBytes += chunk.length;\n\n          // make sure the content length is not over the maxContentLength if specified\n          if (config.maxContentLength > -1 && totalResponseBytes > config.maxContentLength) {\n            // stream.destroy() emit aborted event before calling reject() on Node.js v16\n            rejected = true;\n            responseStream.destroy();\n            reject(new AxiosError('maxContentLength size of ' + config.maxContentLength + ' exceeded',\n              AxiosError.ERR_BAD_RESPONSE, config, lastRequest));\n          }\n        });\n\n        responseStream.on('aborted', function handlerStreamAborted() {\n          if (rejected) {\n            return;\n          }\n\n          const err = new AxiosError(\n            'maxContentLength size of ' + config.maxContentLength + ' exceeded',\n            AxiosError.ERR_BAD_RESPONSE,\n            config,\n            lastRequest\n          );\n          responseStream.destroy(err);\n          reject(err);\n        });\n\n        responseStream.on('error', function handleStreamError(err) {\n          if (req.destroyed) return;\n          reject(AxiosError.from(err, null, config, lastRequest));\n        });\n\n        responseStream.on('end', function handleStreamEnd() {\n          try {\n            let responseData = responseBuffer.length === 1 ? responseBuffer[0] : Buffer.concat(responseBuffer);\n            if (responseType !== 'arraybuffer') {\n              responseData = responseData.toString(responseEncoding);\n              if (!responseEncoding || responseEncoding === 'utf8') {\n                responseData = utils.stripBOM(responseData);\n              }\n            }\n            response.data = responseData;\n          } catch (err) {\n            reject(AxiosError.from(err, null, config, response.request, response));\n          }\n          settle(resolve, reject, response);\n        });\n      }\n\n      emitter.once('abort', err => {\n        if (!responseStream.destroyed) {\n          responseStream.emit('error', err);\n          responseStream.destroy();\n        }\n      });\n    });\n\n    emitter.once('abort', err => {\n      reject(err);\n      req.destroy(err);\n    });\n\n    // Handle errors\n    req.on('error', function handleRequestError(err) {\n      // @todo remove\n      // if (req.aborted && err.code !== AxiosError.ERR_FR_TOO_MANY_REDIRECTS) return;\n      reject(AxiosError.from(err, null, config, req));\n    });\n\n    // set tcp keep alive to prevent drop connection by peer\n    req.on('socket', function handleRequestSocket(socket) {\n      // default interval of sending ack packet is 1 minute\n      socket.setKeepAlive(true, 1000 * 60);\n    });\n\n    // Handle request timeout\n    if (config.timeout) {\n      // This is forcing a int timeout to avoid problems if the `req` interface doesn't handle other types.\n      const timeout = parseInt(config.timeout, 10);\n\n      if (Number.isNaN(timeout)) {\n        reject(new AxiosError(\n          'error trying to parse `config.timeout` to int',\n          AxiosError.ERR_BAD_OPTION_VALUE,\n          config,\n          req\n        ));\n\n        return;\n      }\n\n      // Sometime, the response will be very slow, and does not respond, the connect event will be block by event loop system.\n      // And timer callback will be fired, and abort() will be invoked before connection, then get \"socket hang up\" and code ECONNRESET.\n      // At this time, if we have a large number of request, nodejs will hang up some socket on background. and the number will up and up.\n      // And then these socket which be hang up will devouring CPU little by little.\n      // ClientRequest.setTimeout will be fired on the specify milliseconds, and can make sure that abort() will be fired after connect.\n      req.setTimeout(timeout, function handleRequestTimeout() {\n        if (isDone) return;\n        let timeoutErrorMessage = config.timeout ? 'timeout of ' + config.timeout + 'ms exceeded' : 'timeout exceeded';\n        const transitional = config.transitional || transitionalDefaults;\n        if (config.timeoutErrorMessage) {\n          timeoutErrorMessage = config.timeoutErrorMessage;\n        }\n        reject(new AxiosError(\n          timeoutErrorMessage,\n          transitional.clarifyTimeoutError ? AxiosError.ETIMEDOUT : AxiosError.ECONNABORTED,\n          config,\n          req\n        ));\n        abort();\n      });\n    }\n\n\n    // Send the request\n    if (utils.isStream(data)) {\n      let ended = false;\n      let errored = false;\n\n      data.on('end', () => {\n        ended = true;\n      });\n\n      data.once('error', err => {\n        errored = true;\n        req.destroy(err);\n      });\n\n      data.on('close', () => {\n        if (!ended && !errored) {\n          abort(new CanceledError('Request stream has been aborted', config, req));\n        }\n      });\n\n      data.pipe(req);\n    } else {\n      req.end(data);\n    }\n  });\n}\n\nexport const __setProxy = setProxy;\n",
+        "returncode": 0,
+        "timestamp": 1770890364.487904,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_1fe8b5c2d07d49b68d12d021",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "The file was truncated. Let me search specifically for content-encoding usage in this file:",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_c2a5e27accc24173af2d0d26",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"grep -n \\\"content-encoding\\\" /testbed/lib/adapters/http.js\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "The file was truncated. Let me search specifically for content-encoding usage in this file:"
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "grep -n \"content-encoding\" /testbed/lib/adapters/http.js",
+            "tool_call_id": "call_c2a5e27accc24173af2d0d26"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890364-bmuuw18qy2rGGJDgu4nT",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890364,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "The file was truncated. Let me search specifically for content-encoding usage in this file:",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_c2a5e27accc24173af2d0d26",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"grep -n \\\"content-encoding\\\" /testbed/lib/adapters/http.js\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "The file was truncated. Let me search specifically for content-encoding usage in this file:"
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 5259,
+            "completion_tokens": 44,
+            "total_tokens": 5303,
+            "cost": 0.0052974,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 128,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0052974,
+              "upstream_inference_prompt_cost": 0.0051566,
+              "upstream_inference_completions_cost": 0.0001408
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 23,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0052974,
+        "timestamp": 1770890372.2229855
+      }
+    },
+    {
+      "content": "467:      if (config.decompress !== false && res.headers['content-encoding']) {\n471:          delete res.headers['content-encoding'];\n474:        switch (res.headers['content-encoding']) {\n483:          // remove the content-encoding in order to not confuse downstream operations\n484:          delete res.headers['content-encoding'];\n492:          // remove the content-encoding in order to not confuse downstream operations\n493:          delete res.headers['content-encoding'];\n498:            delete res.headers['content-encoding'];\n[exit code 0]",
+      "extra": {
+        "raw_output": "467:      if (config.decompress !== false && res.headers['content-encoding']) {\n471:          delete res.headers['content-encoding'];\n474:        switch (res.headers['content-encoding']) {\n483:          // remove the content-encoding in order to not confuse downstream operations\n484:          delete res.headers['content-encoding'];\n492:          // remove the content-encoding in order to not confuse downstream operations\n493:          delete res.headers['content-encoding'];\n498:            delete res.headers['content-encoding'];\n",
+        "returncode": 0,
+        "timestamp": 1770890372.282694,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_c2a5e27accc24173af2d0d26",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Let me look at lines around 467-500 in the http.js file to understand the context:",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_c75fb8db94004c438bad4b80",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sed -n '460,520p' /testbed/lib/adapters/http.js\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Let me look at lines around 467-500 in the http.js file to understand the context:"
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "sed -n '460,520p' /testbed/lib/adapters/http.js",
+            "tool_call_id": "call_c75fb8db94004c438bad4b80"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890372-yJap4KwGPPhixTpGngjH",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890372,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Let me look at lines around 467-500 in the http.js file to understand the context:",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_c75fb8db94004c438bad4b80",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"sed -n '460,520p' /testbed/lib/adapters/http.js\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Let me look at lines around 467-500 in the http.js file to understand the context:"
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 5431,
+            "completion_tokens": 49,
+            "total_tokens": 5480,
+            "cost": 0.0013894,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 5248,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0013894,
+              "upstream_inference_prompt_cost": 0.0012326,
+              "upstream_inference_completions_cost": 0.0001568
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 21,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0013894,
+        "timestamp": 1770890378.2213824
+      }
+    },
+    {
+      "content": "      // decompress the response body transparently if required\n      let responseStream = res;\n\n      // return the last request in case of redirects\n      const lastRequest = res.req || req;\n\n      // if decompress disabled we should not decompress\n      if (config.decompress !== false && res.headers['content-encoding']) {\n        // if no content, but headers still say that it is encoded,\n        // remove the header not confuse downstream operations\n        if (method === 'HEAD' || res.statusCode === 204) {\n          delete res.headers['content-encoding'];\n        }\n\n        switch (res.headers['content-encoding']) {\n        /*eslint default-case:0*/\n        case 'gzip':\n        case 'x-gzip':\n        case 'compress':\n        case 'x-compress':\n          // add the unzipper to the body stream processing pipeline\n          streams.push(zlib.createUnzip(zlibOptions));\n\n          // remove the content-encoding in order to not confuse downstream operations\n          delete res.headers['content-encoding'];\n          break;\n        case 'deflate':\n          streams.push(new ZlibHeaderTransformStream());\n\n          // add the unzipper to the body stream processing pipeline\n          streams.push(zlib.createUnzip(zlibOptions));\n\n          // remove the content-encoding in order to not confuse downstream operations\n          delete res.headers['content-encoding'];\n          break;\n        case 'br':\n          if (isBrotliSupported) {\n            streams.push(zlib.createBrotliDecompress(brotliOptions));\n            delete res.headers['content-encoding'];\n          }\n        }\n      }\n\n      responseStream = streams.length > 1 ? stream.pipeline(streams, utils.noop) : streams[0];\n\n      const offListeners = stream.finished(responseStream, () => {\n        offListeners();\n        onFinished();\n      });\n\n      const response = {\n        status: res.statusCode,\n        statusText: res.statusMessage,\n        headers: new AxiosHeaders(res.headers),\n        config,\n        request: lastRequest\n      };\n\n      if (responseType === 'stream') {\n        response.data = responseStream;\n        settle(resolve, reject, response);\n[exit code 0]",
+      "extra": {
+        "raw_output": "      // decompress the response body transparently if required\n      let responseStream = res;\n\n      // return the last request in case of redirects\n      const lastRequest = res.req || req;\n\n      // if decompress disabled we should not decompress\n      if (config.decompress !== false && res.headers['content-encoding']) {\n        // if no content, but headers still say that it is encoded,\n        // remove the header not confuse downstream operations\n        if (method === 'HEAD' || res.statusCode === 204) {\n          delete res.headers['content-encoding'];\n        }\n\n        switch (res.headers['content-encoding']) {\n        /*eslint default-case:0*/\n        case 'gzip':\n        case 'x-gzip':\n        case 'compress':\n        case 'x-compress':\n          // add the unzipper to the body stream processing pipeline\n          streams.push(zlib.createUnzip(zlibOptions));\n\n          // remove the content-encoding in order to not confuse downstream operations\n          delete res.headers['content-encoding'];\n          break;\n        case 'deflate':\n          streams.push(new ZlibHeaderTransformStream());\n\n          // add the unzipper to the body stream processing pipeline\n          streams.push(zlib.createUnzip(zlibOptions));\n\n          // remove the content-encoding in order to not confuse downstream operations\n          delete res.headers['content-encoding'];\n          break;\n        case 'br':\n          if (isBrotliSupported) {\n            streams.push(zlib.createBrotliDecompress(brotliOptions));\n            delete res.headers['content-encoding'];\n          }\n        }\n      }\n\n      responseStream = streams.length > 1 ? stream.pipeline(streams, utils.noop) : streams[0];\n\n      const offListeners = stream.finished(responseStream, () => {\n        offListeners();\n        onFinished();\n      });\n\n      const response = {\n        status: res.statusCode,\n        statusText: res.statusMessage,\n        headers: new AxiosHeaders(res.headers),\n        config,\n        request: lastRequest\n      };\n\n      if (responseType === 'stream') {\n        response.data = responseStream;\n        settle(resolve, reject, response);\n",
+        "returncode": 0,
+        "timestamp": 1770890378.2892268,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_c75fb8db94004c438bad4b80",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Now I understand the issue. The code checks `res.headers['content-encoding']` and then uses a switch statement to compare it against lowercase values like 'gzip', 'deflate', 'br'. If the server sends 'GZIP', 'Gzip', or any other case variation, the switch statement won't match it and the decompression won't happen.\n\nThe fix should be to convert the content-encoding header value to lowercase before doing the comparison. Let me see how the AxiosHeaders class handles this:",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_501f34eff08c43beadaba6ab",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cat /testbed/lib/core/AxiosHeaders.js\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Now I understand the issue. The code checks `res.headers['content-encoding']` and then uses a switch statement to compare it against lowercase values like 'gzip', 'deflate', 'br'. If the server sends 'GZIP', 'Gzip', or any other case variation, the switch statement won't match it and the decompression won't happen.\n\nThe fix should be to convert the content-encoding header value to lowercase before doing the comparison. Let me see how the AxiosHeaders class handles this:"
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cat /testbed/lib/core/AxiosHeaders.js",
+            "tool_call_id": "call_501f34eff08c43beadaba6ab"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890378-RpxJiRdz0Cw0PFdxB45a",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890378,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Now I understand the issue. The code checks `res.headers['content-encoding']` and then uses a switch statement to compare it against lowercase values like 'gzip', 'deflate', 'br'. If the server sends 'GZIP', 'Gzip', or any other case variation, the switch statement won't match it and the decompression won't happen.\n\nThe fix should be to convert the content-encoding header value to lowercase before doing the comparison. Let me see how the AxiosHeaders class handles this:",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_501f34eff08c43beadaba6ab",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"cat /testbed/lib/core/AxiosHeaders.js\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Now I understand the issue. The code checks `res.headers['content-encoding']` and then uses a switch statement to compare it against lowercase values like 'gzip', 'deflate', 'br'. If the server sends 'GZIP', 'Gzip', or any other case variation, the switch statement won't match it and the decompression won't happen.\n\nThe fix should be to convert the content-encoding header value to lowercase before doing the comparison. Let me see how the AxiosHeaders class handles this:"
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 5932,
+            "completion_tokens": 125,
+            "total_tokens": 6057,
+            "cost": 0.0062296,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 128,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0062296,
+              "upstream_inference_prompt_cost": 0.0058296,
+              "upstream_inference_completions_cost": 0.0004
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 120,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0062296,
+        "timestamp": 1770890388.2165496
+      }
+    },
+    {
+      "content": "'use strict';\n\nimport utils from '../utils.js';\nimport parseHeaders from '../helpers/parseHeaders.js';\n\nconst $internals = Symbol('internals');\n\nfunction normalizeHeader(header) {\n  return header && String(header).trim().toLowerCase();\n}\n\nfunction normalizeValue(value) {\n  if (value === false || value == null) {\n    return value;\n  }\n\n  return utils.isArray(value) ? value.map(normalizeValue) : String(value);\n}\n\nfunction parseTokens(str) {\n  const tokens = Object.create(null);\n  const tokensRE = /([^\\s,;=]+)\\s*(?:=\\s*([^,;]+))?/g;\n  let match;\n\n  while ((match = tokensRE.exec(str))) {\n    tokens[match[1]] = match[2];\n  }\n\n  return tokens;\n}\n\nconst isValidHeaderName = (str) => /^[-_a-zA-Z0-9^`|~,!#$%&'*+.]+$/.test(str.trim());\n\nfunction matchHeaderValue(context, value, header, filter, isHeaderNameFilter) {\n  if (utils.isFunction(filter)) {\n    return filter.call(this, value, header);\n  }\n\n  if (isHeaderNameFilter) {\n    value = header;\n  }\n\n  if (!utils.isString(value)) return;\n\n  if (utils.isString(filter)) {\n    return value.indexOf(filter) !== -1;\n  }\n\n  if (utils.isRegExp(filter)) {\n    return filter.test(value);\n  }\n}\n\nfunction formatHeader(header) {\n  return header.trim()\n    .toLowerCase().replace(/([a-z\\d])(\\w*)/g, (w, char, str) => {\n      return char.toUpperCase() + str;\n    });\n}\n\nfunction buildAccessors(obj, header) {\n  const accessorName = utils.toCamelCase(' ' + header);\n\n  ['get', 'set', 'has'].forEach(methodName => {\n    Object.defineProperty(obj, methodName + accessorName, {\n      value: function(arg1, arg2, arg3) {\n        return this[methodName].call(this, header, arg1, arg2, arg3);\n      },\n      configurable: true\n    });\n  });\n}\n\nclass AxiosHeaders {\n  constructor(headers) {\n    headers && this.set(headers);\n  }\n\n  set(header, valueOrRewrite, rewrite) {\n    const self = this;\n\n    function setHeader(_value, _header, _rewrite) {\n      const lHeader = normalizeHeader(_header);\n\n      if (!lHeader) {\n        throw new Error('header name must be a non-empty string');\n      }\n\n      const key = utils.findKey(self, lHeader);\n\n      if(!key || self[key] === undefined || _rewrite === true || (_rewrite === undefined && self[key] !== false)) {\n        self[key || _header] = normalizeValue(_value);\n      }\n    }\n\n    const setHeaders = (headers, _rewrite) =>\n      utils.forEach(headers, (_value, _header) => setHeader(_value, _header, _rewrite));\n\n    if (utils.isPlainObject(header) || header instanceof this.constructor) {\n      setHeaders(header, valueOrRewrite)\n    } else if(utils.isString(header) && (header = header.trim()) && !isValidHeaderName(header)) {\n      setHeaders(parseHeaders(header), valueOrRewrite);\n    } else {\n      header != null && setHeader(valueOrRewrite, header, rewrite);\n    }\n\n    return this;\n  }\n\n  get(header, parser) {\n    header = normalizeHeader(header);\n\n    if (header) {\n      const key = utils.findKey(this, header);\n\n      if (key) {\n        const value = this[key];\n\n        if (!parser) {\n          return value;\n        }\n\n        if (parser === true) {\n          return parseTokens(value);\n        }\n\n        if (utils.isFunction(parser)) {\n          return parser.call(this, value, key);\n        }\n\n        if (utils.isRegExp(parser)) {\n          return parser.exec(value);\n        }\n\n        throw new TypeError('parser must be boolean|regexp|function');\n      }\n    }\n  }\n\n  has(header, matcher) {\n    header = normalizeHeader(header);\n\n    if (header) {\n      const key = utils.findKey(this, header);\n\n      return !!(key && this[key] !== undefined && (!matcher || matchHeaderValue(this, this[key], key, matcher)));\n    }\n\n    return false;\n  }\n\n  delete(header, matcher) {\n    const self = this;\n    let deleted = false;\n\n    function deleteHeader(_header) {\n      _header = normalizeHeader(_header);\n\n      if (_header) {\n        const key = utils.findKey(self, _header);\n\n        if (key && (!matcher || matchHeaderValue(self, self[key], key, matcher))) {\n          delete self[key];\n\n          deleted = true;\n        }\n      }\n    }\n\n    if (utils.isArray(header)) {\n      header.forEach(deleteHeader);\n    } else {\n      deleteHeader(header);\n    }\n\n    return deleted;\n  }\n\n  clear(matcher) {\n    const keys = Object.keys(this);\n    let i = keys.length;\n    let deleted = false;\n\n    while (i--) {\n      const key = keys[i];\n      if(!matcher || matchHeaderValue(this, this[key], key, matcher, true)) {\n        delete this[key];\n        deleted = true;\n      }\n    }\n\n    return deleted;\n  }\n\n  normalize(format) {\n    const self = this;\n    const headers = {};\n\n    utils.forEach(this, (value, header) => {\n      const key = utils.findKey(headers, header);\n\n      if (key) {\n        self[key] = normalizeValue(value);\n        delete self[header];\n        return;\n      }\n\n      const normalized = format ? formatHeader(header) : String(header).trim();\n\n      if (normalized !== header) {\n        delete self[header];\n      }\n\n      self[normalized] = normalizeValue(value);\n\n      headers[normalized] = true;\n    });\n\n    return this;\n  }\n\n  concat(...targets) {\n    return this.constructor.concat(this, ...targets);\n  }\n\n  toJSON(asStrings) {\n    const obj = Object.create(null);\n\n    utils.forEach(this, (value, header) => {\n      value != null && value !== false && (obj[header] = asStrings && utils.isArray(value) ? value.join(', ') : value);\n    });\n\n    return obj;\n  }\n\n  [Symbol.iterator]() {\n    return Object.entries(this.toJSON())[Symbol.iterator]();\n  }\n\n  toString() {\n    return Object.entries(this.toJSON()).map(([header, value]) => header + ': ' + value).join('\\n');\n  }\n\n  get [Symbol.toStringTag]() {\n    return 'AxiosHeaders';\n  }\n\n  static from(thing) {\n    return thing instanceof this ? thing : new this(thing);\n  }\n\n  static concat(first, ...targets) {\n    const computed = new this(first);\n\n    targets.forEach((target) => computed.set(target));\n\n    return computed;\n  }\n\n  static accessor(header) {\n    const internals = this[$internals] = (this[$internals] = {\n      accessors: {}\n    });\n\n    const accessors = internals.accessors;\n    const prototype = this.prototype;\n\n    function defineAccessor(_header) {\n      const lHeader = normalizeHeader(_header);\n\n      if (!accessors[lHeader]) {\n        buildAccessors(prototype, _header);\n        accessors[lHeader] = true;\n      }\n    }\n\n    utils.isArray(header) ? header.forEach(defineAccessor) : defineAccessor(header);\n\n    return this;\n  }\n}\n\nAxiosHeaders.accessor(['Content-Type', 'Content-Length', 'Accept', 'Accept-Encoding', 'User-Agent', 'Authorization']);\n\n// reserved names hotfix\nutils.reduceDescriptors(AxiosHeaders.prototype, ({value}, key) => {\n  let mapped = key[0].toUpperCase() + key.slice(1); // map `set` => `Set`\n  return {\n    get: () => value,\n    set(headerValue) {\n      this[mapped] = headerValue;\n    }\n  }\n});\n\nutils.freezeMethods(AxiosHeaders);\n\nexport default AxiosHeaders;\n[exit code 0]",
+      "extra": {
+        "raw_output": "'use strict';\n\nimport utils from '../utils.js';\nimport parseHeaders from '../helpers/parseHeaders.js';\n\nconst $internals = Symbol('internals');\n\nfunction normalizeHeader(header) {\n  return header && String(header).trim().toLowerCase();\n}\n\nfunction normalizeValue(value) {\n  if (value === false || value == null) {\n    return value;\n  }\n\n  return utils.isArray(value) ? value.map(normalizeValue) : String(value);\n}\n\nfunction parseTokens(str) {\n  const tokens = Object.create(null);\n  const tokensRE = /([^\\s,;=]+)\\s*(?:=\\s*([^,;]+))?/g;\n  let match;\n\n  while ((match = tokensRE.exec(str))) {\n    tokens[match[1]] = match[2];\n  }\n\n  return tokens;\n}\n\nconst isValidHeaderName = (str) => /^[-_a-zA-Z0-9^`|~,!#$%&'*+.]+$/.test(str.trim());\n\nfunction matchHeaderValue(context, value, header, filter, isHeaderNameFilter) {\n  if (utils.isFunction(filter)) {\n    return filter.call(this, value, header);\n  }\n\n  if (isHeaderNameFilter) {\n    value = header;\n  }\n\n  if (!utils.isString(value)) return;\n\n  if (utils.isString(filter)) {\n    return value.indexOf(filter) !== -1;\n  }\n\n  if (utils.isRegExp(filter)) {\n    return filter.test(value);\n  }\n}\n\nfunction formatHeader(header) {\n  return header.trim()\n    .toLowerCase().replace(/([a-z\\d])(\\w*)/g, (w, char, str) => {\n      return char.toUpperCase() + str;\n    });\n}\n\nfunction buildAccessors(obj, header) {\n  const accessorName = utils.toCamelCase(' ' + header);\n\n  ['get', 'set', 'has'].forEach(methodName => {\n    Object.defineProperty(obj, methodName + accessorName, {\n      value: function(arg1, arg2, arg3) {\n        return this[methodName].call(this, header, arg1, arg2, arg3);\n      },\n      configurable: true\n    });\n  });\n}\n\nclass AxiosHeaders {\n  constructor(headers) {\n    headers && this.set(headers);\n  }\n\n  set(header, valueOrRewrite, rewrite) {\n    const self = this;\n\n    function setHeader(_value, _header, _rewrite) {\n      const lHeader = normalizeHeader(_header);\n\n      if (!lHeader) {\n        throw new Error('header name must be a non-empty string');\n      }\n\n      const key = utils.findKey(self, lHeader);\n\n      if(!key || self[key] === undefined || _rewrite === true || (_rewrite === undefined && self[key] !== false)) {\n        self[key || _header] = normalizeValue(_value);\n      }\n    }\n\n    const setHeaders = (headers, _rewrite) =>\n      utils.forEach(headers, (_value, _header) => setHeader(_value, _header, _rewrite));\n\n    if (utils.isPlainObject(header) || header instanceof this.constructor) {\n      setHeaders(header, valueOrRewrite)\n    } else if(utils.isString(header) && (header = header.trim()) && !isValidHeaderName(header)) {\n      setHeaders(parseHeaders(header), valueOrRewrite);\n    } else {\n      header != null && setHeader(valueOrRewrite, header, rewrite);\n    }\n\n    return this;\n  }\n\n  get(header, parser) {\n    header = normalizeHeader(header);\n\n    if (header) {\n      const key = utils.findKey(this, header);\n\n      if (key) {\n        const value = this[key];\n\n        if (!parser) {\n          return value;\n        }\n\n        if (parser === true) {\n          return parseTokens(value);\n        }\n\n        if (utils.isFunction(parser)) {\n          return parser.call(this, value, key);\n        }\n\n        if (utils.isRegExp(parser)) {\n          return parser.exec(value);\n        }\n\n        throw new TypeError('parser must be boolean|regexp|function');\n      }\n    }\n  }\n\n  has(header, matcher) {\n    header = normalizeHeader(header);\n\n    if (header) {\n      const key = utils.findKey(this, header);\n\n      return !!(key && this[key] !== undefined && (!matcher || matchHeaderValue(this, this[key], key, matcher)));\n    }\n\n    return false;\n  }\n\n  delete(header, matcher) {\n    const self = this;\n    let deleted = false;\n\n    function deleteHeader(_header) {\n      _header = normalizeHeader(_header);\n\n      if (_header) {\n        const key = utils.findKey(self, _header);\n\n        if (key && (!matcher || matchHeaderValue(self, self[key], key, matcher))) {\n          delete self[key];\n\n          deleted = true;\n        }\n      }\n    }\n\n    if (utils.isArray(header)) {\n      header.forEach(deleteHeader);\n    } else {\n      deleteHeader(header);\n    }\n\n    return deleted;\n  }\n\n  clear(matcher) {\n    const keys = Object.keys(this);\n    let i = keys.length;\n    let deleted = false;\n\n    while (i--) {\n      const key = keys[i];\n      if(!matcher || matchHeaderValue(this, this[key], key, matcher, true)) {\n        delete this[key];\n        deleted = true;\n      }\n    }\n\n    return deleted;\n  }\n\n  normalize(format) {\n    const self = this;\n    const headers = {};\n\n    utils.forEach(this, (value, header) => {\n      const key = utils.findKey(headers, header);\n\n      if (key) {\n        self[key] = normalizeValue(value);\n        delete self[header];\n        return;\n      }\n\n      const normalized = format ? formatHeader(header) : String(header).trim();\n\n      if (normalized !== header) {\n        delete self[header];\n      }\n\n      self[normalized] = normalizeValue(value);\n\n      headers[normalized] = true;\n    });\n\n    return this;\n  }\n\n  concat(...targets) {\n    return this.constructor.concat(this, ...targets);\n  }\n\n  toJSON(asStrings) {\n    const obj = Object.create(null);\n\n    utils.forEach(this, (value, header) => {\n      value != null && value !== false && (obj[header] = asStrings && utils.isArray(value) ? value.join(', ') : value);\n    });\n\n    return obj;\n  }\n\n  [Symbol.iterator]() {\n    return Object.entries(this.toJSON())[Symbol.iterator]();\n  }\n\n  toString() {\n    return Object.entries(this.toJSON()).map(([header, value]) => header + ': ' + value).join('\\n');\n  }\n\n  get [Symbol.toStringTag]() {\n    return 'AxiosHeaders';\n  }\n\n  static from(thing) {\n    return thing instanceof this ? thing : new this(thing);\n  }\n\n  static concat(first, ...targets) {\n    const computed = new this(first);\n\n    targets.forEach((target) => computed.set(target));\n\n    return computed;\n  }\n\n  static accessor(header) {\n    const internals = this[$internals] = (this[$internals] = {\n      accessors: {}\n    });\n\n    const accessors = internals.accessors;\n    const prototype = this.prototype;\n\n    function defineAccessor(_header) {\n      const lHeader = normalizeHeader(_header);\n\n      if (!accessors[lHeader]) {\n        buildAccessors(prototype, _header);\n        accessors[lHeader] = true;\n      }\n    }\n\n    utils.isArray(header) ? header.forEach(defineAccessor) : defineAccessor(header);\n\n    return this;\n  }\n}\n\nAxiosHeaders.accessor(['Content-Type', 'Content-Length', 'Accept', 'Accept-Encoding', 'User-Agent', 'Authorization']);\n\n// reserved names hotfix\nutils.reduceDescriptors(AxiosHeaders.prototype, ({value}, key) => {\n  let mapped = key[0].toUpperCase() + key.slice(1); // map `set` => `Set`\n  return {\n    get: () => value,\n    set(headerValue) {\n      this[mapped] = headerValue;\n    }\n  }\n});\n\nutils.freezeMethods(AxiosHeaders);\n\nexport default AxiosHeaders;\n",
+        "returncode": 0,
+        "timestamp": 1770890388.3135252,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_501f34eff08c43beadaba6ab",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "I see that the `res.headers` from the Node.js http response is used directly (not an AxiosHeaders instance). The issue is that `res.headers['content-encoding']` might be 'GZIP', 'Gzip', etc. instead of lowercase 'gzip'.\n\nThe fix should be to convert the content-encoding value to lowercase before comparing in the switch statement. Let me also check if there are any other adapters or helpers that might be involved:",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_18cbae3305e943429180dd91",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"ls -la /testbed/lib/adapters\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "I see that the `res.headers` from the Node.js http response is used directly (not an AxiosHeaders instance). The issue is that `res.headers['content-encoding']` might be 'GZIP', 'Gzip', etc. instead of lowercase 'gzip'.\n\nThe fix should be to convert the content-encoding value to lowercase before comparing in the switch statement. Let me also check if there are any other adapters or helpers that might be involved:"
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "ls -la /testbed/lib/adapters",
+            "tool_call_id": "call_18cbae3305e943429180dd91"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890388-nSMsACZXRWGfB7zjGiIN",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890388,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "I see that the `res.headers` from the Node.js http response is used directly (not an AxiosHeaders instance). The issue is that `res.headers['content-encoding']` might be 'GZIP', 'Gzip', etc. instead of lowercase 'gzip'.\n\nThe fix should be to convert the content-encoding value to lowercase before comparing in the switch statement. Let me also check if there are any other adapters or helpers that might be involved:",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_18cbae3305e943429180dd91",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"ls -la /testbed/lib/adapters\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "I see that the `res.headers` from the Node.js http response is used directly (not an AxiosHeaders instance). The issue is that `res.headers['content-encoding']` might be 'GZIP', 'Gzip', etc. instead of lowercase 'gzip'.\n\nThe fix should be to convert the content-encoding value to lowercase before comparing in the switch statement. Let me also check if there are any other adapters or helpers that might be involved:"
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 7740,
+            "completion_tokens": 111,
+            "total_tokens": 7851,
+            "cost": 0.0079928,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 128,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0079928,
+              "upstream_inference_prompt_cost": 0.0076376,
+              "upstream_inference_completions_cost": 0.0003552
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 106,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0079928,
+        "timestamp": 1770890397.4207256
+      }
+    },
+    {
+      "content": "total 52\ndrwxrwxrwx 2 root root  4096 Apr 26  2025 .\ndrwxrwxrwx 9 root root  4096 Apr 26  2025 ..\n-rw-r--r-- 1 root root   915 Apr 26  2025 README.md\n-rw-r--r-- 1 root root  1442 Apr 26  2025 adapters.js\n-rwxr-xr-x 1 root root 21542 Apr 26  2025 http.js\n-rw-r--r-- 1 root root  8396 Apr 26  2025 xhr.js\n[exit code 0]",
+      "extra": {
+        "raw_output": "total 52\ndrwxrwxrwx 2 root root  4096 Apr 26  2025 .\ndrwxrwxrwx 9 root root  4096 Apr 26  2025 ..\n-rw-r--r-- 1 root root   915 Apr 26  2025 README.md\n-rw-r--r-- 1 root root  1442 Apr 26  2025 adapters.js\n-rwxr-xr-x 1 root root 21542 Apr 26  2025 http.js\n-rw-r--r-- 1 root root  8396 Apr 26  2025 xhr.js\n",
+        "returncode": 0,
+        "timestamp": 1770890397.4714339,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_18cbae3305e943429180dd91",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Let me check if xhr.js also has similar content-encoding handling:",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_a34163e7f4fa4358956ad96c",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"grep -n \\\"content-encoding\\\" /testbed/lib/adapters/xhr.js\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Let me check if xhr.js also has similar content-encoding handling:"
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "grep -n \"content-encoding\" /testbed/lib/adapters/xhr.js",
+            "tool_call_id": "call_a34163e7f4fa4358956ad96c"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890397-DB71Z5w4ukk57xfwJyKa",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890397,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Let me check if xhr.js also has similar content-encoding handling:",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_a34163e7f4fa4358956ad96c",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"grep -n \\\"content-encoding\\\" /testbed/lib/adapters/xhr.js\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Let me check if xhr.js also has similar content-encoding handling:"
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 8007,
+            "completion_tokens": 41,
+            "total_tokens": 8048,
+            "cost": 0.0038374,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 5376,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0038374,
+              "upstream_inference_prompt_cost": 0.0037062,
+              "upstream_inference_completions_cost": 0.0001312
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 17,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0038374,
+        "timestamp": 1770890406.047921
+      }
+    },
+    {
+      "content": "[exit code 1]",
+      "extra": {
+        "raw_output": "",
+        "returncode": 1,
+        "timestamp": 1770890406.119696,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_a34163e7f4fa4358956ad96c",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "The XHR adapter doesn't have content-encoding handling because the browser handles decompression automatically. The issue is only in the http.js adapter.\n\nNow, let me create a test script to reproduce the issue and then fix it.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_7ebb822d361f434582cfb042",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cat > /testbed/test_fix.js << 'EOF'\\n// Test script to verify the fix for content-encoding case sensitivity\\n\\nconst http = require('http');\\nconst zlib = require('zlib');\\n\\n// Create a test server that sends GZIP content with uppercase content-encoding header\\nconst server = http.createServer((req, res) => {\\n  const content = 'Hello, World! This is a test response that should be decompressed.';\\n  const compressed = zlib.gzipSync(content);\\n  \\n  // Use uppercase 'GZIP' to simulate the bug\\n  res.writeHead(200, {\\n    'Content-Type': 'text/plain',\\n    'Content-Encoding': 'GZIP',  // Using uppercase to trigger the bug\\n    'Content-Length': compressed.length\\n  });\\n  res.end(compressed);\\n});\\n\\nserver.listen(3456, async () => {\\n  console.log('Test server started on port 3456');\\n  \\n  const axios = require('./index.js');\\n  \\n  try {\\n    const response = await axios.get('http://localhost:3456', {\\n      decompress: true\\n    });\\n    \\n    console.log('Response status:', response.status);\\n    console.log('Response data:', response.data);\\n    console.log('Content-Encoding header deleted:', !response.headers['content-encoding']);\\n    \\n    // Check if data is properly decompressed\\n    if (typeof response.data === 'string' && response.data.includes('Hello, World!')) {\\n      console.log('SUCCESS: Data was properly decompressed!');\\n    } else {\\n      console.log('FAILURE: Data was NOT decompressed properly.');\\n      console.log('Received data type:', typeof response.data);\\n    }\\n  } catch (err) {\\n    console.log('Error:', err.message);\\n  } finally {\\n    server.close();\\n    process.exit(0);\\n  }\\n});\\nEOF\\n\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "The XHR adapter doesn't have content-encoding handling because the browser handles decompression automatically. The issue is only in the http.js adapter.\n\nNow, let me create a test script to reproduce the issue and then fix it."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cat > /testbed/test_fix.js << 'EOF'\n// Test script to verify the fix for content-encoding case sensitivity\n\nconst http = require('http');\nconst zlib = require('zlib');\n\n// Create a test server that sends GZIP content with uppercase content-encoding header\nconst server = http.createServer((req, res) => {\n  const content = 'Hello, World! This is a test response that should be decompressed.';\n  const compressed = zlib.gzipSync(content);\n  \n  // Use uppercase 'GZIP' to simulate the bug\n  res.writeHead(200, {\n    'Content-Type': 'text/plain',\n    'Content-Encoding': 'GZIP',  // Using uppercase to trigger the bug\n    'Content-Length': compressed.length\n  });\n  res.end(compressed);\n});\n\nserver.listen(3456, async () => {\n  console.log('Test server started on port 3456');\n  \n  const axios = require('./index.js');\n  \n  try {\n    const response = await axios.get('http://localhost:3456', {\n      decompress: true\n    });\n    \n    console.log('Response status:', response.status);\n    console.log('Response data:', response.data);\n    console.log('Content-Encoding header deleted:', !response.headers['content-encoding']);\n    \n    // Check if data is properly decompressed\n    if (typeof response.data === 'string' && response.data.includes('Hello, World!')) {\n      console.log('SUCCESS: Data was properly decompressed!');\n    } else {\n      console.log('FAILURE: Data was NOT decompressed properly.');\n      console.log('Received data type:', typeof response.data);\n    }\n  } catch (err) {\n    console.log('Error:', err.message);\n  } finally {\n    server.close();\n    process.exit(0);\n  }\n});\nEOF\n",
+            "tool_call_id": "call_7ebb822d361f434582cfb042"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890406-LM7f0EChHADd8ZkGBgcs",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890406,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "The XHR adapter doesn't have content-encoding handling because the browser handles decompression automatically. The issue is only in the http.js adapter.\n\nNow, let me create a test script to reproduce the issue and then fix it.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_7ebb822d361f434582cfb042",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"cat > /testbed/test_fix.js << 'EOF'\\n// Test script to verify the fix for content-encoding case sensitivity\\n\\nconst http = require('http');\\nconst zlib = require('zlib');\\n\\n// Create a test server that sends GZIP content with uppercase content-encoding header\\nconst server = http.createServer((req, res) => {\\n  const content = 'Hello, World! This is a test response that should be decompressed.';\\n  const compressed = zlib.gzipSync(content);\\n  \\n  // Use uppercase 'GZIP' to simulate the bug\\n  res.writeHead(200, {\\n    'Content-Type': 'text/plain',\\n    'Content-Encoding': 'GZIP',  // Using uppercase to trigger the bug\\n    'Content-Length': compressed.length\\n  });\\n  res.end(compressed);\\n});\\n\\nserver.listen(3456, async () => {\\n  console.log('Test server started on port 3456');\\n  \\n  const axios = require('./index.js');\\n  \\n  try {\\n    const response = await axios.get('http://localhost:3456', {\\n      decompress: true\\n    });\\n    \\n    console.log('Response status:', response.status);\\n    console.log('Response data:', response.data);\\n    console.log('Content-Encoding header deleted:', !response.headers['content-encoding']);\\n    \\n    // Check if data is properly decompressed\\n    if (typeof response.data === 'string' && response.data.includes('Hello, World!')) {\\n      console.log('SUCCESS: Data was properly decompressed!');\\n    } else {\\n      console.log('FAILURE: Data was NOT decompressed properly.');\\n      console.log('Received data type:', typeof response.data);\\n    }\\n  } catch (err) {\\n    console.log('Error:', err.message);\\n  } finally {\\n    server.close();\\n    process.exit(0);\\n  }\\n});\\nEOF\\n\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "The XHR adapter doesn't have content-encoding handling because the browser handles decompression automatically. The issue is only in the http.js adapter.\n\nNow, let me create a test script to reproduce the issue and then fix it."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 8058,
+            "completion_tokens": 433,
+            "total_tokens": 8491,
+            "cost": 0.0093412,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 128,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0093412,
+              "upstream_inference_prompt_cost": 0.0079556,
+              "upstream_inference_completions_cost": 0.0013856
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 59,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0093412,
+        "timestamp": 1770890419.6173968
+      }
+    },
+    {
+      "content": "[exit code 0]",
+      "extra": {
+        "raw_output": "",
+        "returncode": 0,
+        "timestamp": 1770890419.7930446,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_7ebb822d361f434582cfb042",
+      "role": "tool"
+    },
+    {
+      "role": "user",
+      "content": "Tool call error. Every response needs to use the 'bash' tool at least once to execute commands.\n\nCall the bash tool with your command as the argument:\n- Tool: bash\n- Arguments: {\"command\": \"your_command_here\"}\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that).",
+      "extra": {
+        "interrupt_type": "FormatError"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Let me run the test script to see the current behavior.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_5b384d50a0914c28acc08549",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd /testbed && node test_fix.js\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Let me run the test script to see the current behavior."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cd /testbed && node test_fix.js",
+            "tool_call_id": "call_5b384d50a0914c28acc08549"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890447-RPCPHg9ZbpL8UE1HYM95",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890447,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Let me run the test script to see the current behavior.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_5b384d50a0914c28acc08549",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"cd /testbed && node test_fix.js\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Let me run the test script to see the current behavior."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 8224,
+            "completion_tokens": 31,
+            "total_tokens": 8255,
+            "cost": 0.0060192,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 2880,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0060192,
+              "upstream_inference_prompt_cost": 0.00592,
+              "upstream_inference_completions_cost": 9.92e-05
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 14,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0060192,
+        "timestamp": 1770890453.6187968
+      }
+    },
+    {
+      "content": "file:///testbed/test_fix.js:3\nconst http = require('http');\n             ^\n\nReferenceError: require is not defined in ES module scope, you can use import instead\nThis file is being treated as an ES module because it has a '.js' file extension and '/testbed/package.json' contains \"type\": \"module\". To treat it as a CommonJS script, rename it to use the '.cjs' file extension.\n    at file:///testbed/test_fix.js:3:14\n    at ModuleJob.run (node:internal/modules/esm/module_job:263:25)\n    at async ModuleLoader.import (node:internal/modules/esm/loader:540:24)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)\n\nNode.js v20.19.1\n[exit code 1]",
+      "extra": {
+        "raw_output": "file:///testbed/test_fix.js:3\nconst http = require('http');\n             ^\n\nReferenceError: require is not defined in ES module scope, you can use import instead\nThis file is being treated as an ES module because it has a '.js' file extension and '/testbed/package.json' contains \"type\": \"module\". To treat it as a CommonJS script, rename it to use the '.cjs' file extension.\n    at file:///testbed/test_fix.js:3:14\n    at ModuleJob.run (node:internal/modules/esm/module_job:263:25)\n    at async ModuleLoader.import (node:internal/modules/esm/loader:540:24)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)\n\nNode.js v20.19.1\n",
+        "returncode": 1,
+        "timestamp": 1770890453.6946392,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_5b384d50a0914c28acc08549",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "I need to convert to ES modules syntax or use .cjs extension. Let me rewrite the test file using ES modules.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_e188250683a548229814cf9c",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cat > /testbed/test_fix.mjs << 'EOF'\\n// Test script to verify the fix for content-encoding case sensitivity\\n\\nimport http from 'http';\\nimport zlib from 'zlib';\\nimport axios from './index.js';\\n\\n// Create a test server that sends GZIP content with uppercase content-encoding header\\nconst server = http.createServer((req, res) => {\\n  const content = 'Hello, World! This is a test response that should be decompressed.';\\n  const compressed = zlib.gzipSync(content);\\n  \\n  // Use uppercase 'GZIP' to simulate the bug\\n  res.writeHead(200, {\\n    'Content-Type': 'text/plain',\\n    'Content-Encoding': 'GZIP',  // Using uppercase to trigger the bug\\n    'Content-Length': compressed.length\\n  });\\n  res.end(compressed);\\n});\\n\\nserver.listen(3456, async () => {\\n  console.log('Test server started on port 3456');\\n  \\n  try {\\n    const response = await axios.get('http://localhost:3456', {\\n      decompress: true\\n    });\\n    \\n    console.log('Response status:', response.status);\\n    console.log('Response data:', response.data);\\n    console.log('Content-Encoding header deleted:', !response.headers['content-encoding']);\\n    \\n    // Check if data is properly decompressed\\n    if (typeof response.data === 'string' && response.data.includes('Hello, World!')) {\\n      console.log('SUCCESS: Data was properly decompressed!');\\n    } else {\\n      console.log('FAILURE: Data was NOT decompressed properly.');\\n      console.log('Received data type:', typeof response.data);\\n    }\\n  } catch (err) {\\n    console.log('Error:', err.message);\\n  } finally {\\n    server.close();\\n    process.exit(0);\\n  }\\n});\\nEOF\\n\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "I need to convert to ES modules syntax or use .cjs extension. Let me rewrite the test file using ES modules."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cat > /testbed/test_fix.mjs << 'EOF'\n// Test script to verify the fix for content-encoding case sensitivity\n\nimport http from 'http';\nimport zlib from 'zlib';\nimport axios from './index.js';\n\n// Create a test server that sends GZIP content with uppercase content-encoding header\nconst server = http.createServer((req, res) => {\n  const content = 'Hello, World! This is a test response that should be decompressed.';\n  const compressed = zlib.gzipSync(content);\n  \n  // Use uppercase 'GZIP' to simulate the bug\n  res.writeHead(200, {\n    'Content-Type': 'text/plain',\n    'Content-Encoding': 'GZIP',  // Using uppercase to trigger the bug\n    'Content-Length': compressed.length\n  });\n  res.end(compressed);\n});\n\nserver.listen(3456, async () => {\n  console.log('Test server started on port 3456');\n  \n  try {\n    const response = await axios.get('http://localhost:3456', {\n      decompress: true\n    });\n    \n    console.log('Response status:', response.status);\n    console.log('Response data:', response.data);\n    console.log('Content-Encoding header deleted:', !response.headers['content-encoding']);\n    \n    // Check if data is properly decompressed\n    if (typeof response.data === 'string' && response.data.includes('Hello, World!')) {\n      console.log('SUCCESS: Data was properly decompressed!');\n    } else {\n      console.log('FAILURE: Data was NOT decompressed properly.');\n      console.log('Received data type:', typeof response.data);\n    }\n  } catch (err) {\n    console.log('Error:', err.message);\n  } finally {\n    server.close();\n    process.exit(0);\n  }\n});\nEOF\n",
+            "tool_call_id": "call_e188250683a548229814cf9c"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890453-wFHWXSKLMxM7sU357Jl8",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890453,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "I need to convert to ES modules syntax or use .cjs extension. Let me rewrite the test file using ES modules.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_e188250683a548229814cf9c",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"cat > /testbed/test_fix.mjs << 'EOF'\\n// Test script to verify the fix for content-encoding case sensitivity\\n\\nimport http from 'http';\\nimport zlib from 'zlib';\\nimport axios from './index.js';\\n\\n// Create a test server that sends GZIP content with uppercase content-encoding header\\nconst server = http.createServer((req, res) => {\\n  const content = 'Hello, World! This is a test response that should be decompressed.';\\n  const compressed = zlib.gzipSync(content);\\n  \\n  // Use uppercase 'GZIP' to simulate the bug\\n  res.writeHead(200, {\\n    'Content-Type': 'text/plain',\\n    'Content-Encoding': 'GZIP',  // Using uppercase to trigger the bug\\n    'Content-Length': compressed.length\\n  });\\n  res.end(compressed);\\n});\\n\\nserver.listen(3456, async () => {\\n  console.log('Test server started on port 3456');\\n  \\n  try {\\n    const response = await axios.get('http://localhost:3456', {\\n      decompress: true\\n    });\\n    \\n    console.log('Response status:', response.status);\\n    console.log('Response data:', response.data);\\n    console.log('Content-Encoding header deleted:', !response.headers['content-encoding']);\\n    \\n    // Check if data is properly decompressed\\n    if (typeof response.data === 'string' && response.data.includes('Hello, World!')) {\\n      console.log('SUCCESS: Data was properly decompressed!');\\n    } else {\\n      console.log('FAILURE: Data was NOT decompressed properly.');\\n      console.log('Received data type:', typeof response.data);\\n    }\\n  } catch (err) {\\n    console.log('Error:', err.message);\\n  } finally {\\n    server.close();\\n    process.exit(0);\\n  }\\n});\\nEOF\\n\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "I need to convert to ES modules syntax or use .cjs extension. Let me rewrite the test file using ES modules."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 8441,
+            "completion_tokens": 408,
+            "total_tokens": 8849,
+            "cost": 0.003193,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 8192,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.003193,
+              "upstream_inference_prompt_cost": 0.0018874,
+              "upstream_inference_completions_cost": 0.0013056
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 27,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.003193,
+        "timestamp": 1770890465.794135
+      }
+    },
+    {
+      "content": "[exit code 0]",
+      "extra": {
+        "raw_output": "",
+        "returncode": 0,
+        "timestamp": 1770890466.0701115,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_e188250683a548229814cf9c",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Now let me run the test.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_ce35c5be37f042aebb4e9c49",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd /testbed && node test_fix.mjs\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Now let me run the test."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cd /testbed && node test_fix.mjs",
+            "tool_call_id": "call_ce35c5be37f042aebb4e9c49"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890466-5mybxVQaXP3sxuHiSvdX",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890466,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Now let me run the test.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_ce35c5be37f042aebb4e9c49",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"cd /testbed && node test_fix.mjs\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Now let me run the test."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 8859,
+            "completion_tokens": 27,
+            "total_tokens": 8886,
+            "cost": 0.0022382,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 8384,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0022382,
+              "upstream_inference_prompt_cost": 0.0021518,
+              "upstream_inference_completions_cost": 8.64e-05
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 6,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0022382,
+        "timestamp": 1770890470.009403
+      }
+    },
+    {
+      "content": "Test server started on port 3456\nResponse status: 200\nResponse data: \u001f\ufffd\b\u0000\u0000\u0000\u0000\u0000\u0000\u0003\u0005\ufffd\ufffd\t\ufffd@\f\u0004\ufffdV\u05bfX\ufffd\u0005\b\ufffdO\ufffdp\u0007\ufffd\u001c\ufffd\u063f3;\ufffdc\ufffd\u0019\ufffd\ufffd\ufffdC\u0018BCQ\ufffd\ufffdf\ufffd\"\ufffd\ufffd\ufffdz|n\ufffd\b\ufffd\u001d\ufffdLJ\ufffd\ufffd\u0007\ufffdAr(B\u0000\u0000\u0000\nContent-Encoding header deleted: false\nFAILURE: Data was NOT decompressed properly.\nReceived data type: string\n[exit code 0]",
+      "extra": {
+        "raw_output": "Test server started on port 3456\nResponse status: 200\nResponse data: \u001f\ufffd\b\u0000\u0000\u0000\u0000\u0000\u0000\u0003\u0005\ufffd\ufffd\t\ufffd@\f\u0004\ufffdV\u05bfX\ufffd\u0005\b\ufffdO\ufffdp\u0007\ufffd\u001c\ufffd\u063f3;\ufffdc\ufffd\u0019\ufffd\ufffd\ufffdC\u0018BCQ\ufffd\ufffdf\ufffd\"\ufffd\ufffd\ufffdz|n\ufffd\b\ufffd\u001d\ufffdLJ\ufffd\ufffd\u0007\ufffdAr(B\u0000\u0000\u0000\nContent-Encoding header deleted: false\nFAILURE: Data was NOT decompressed properly.\nReceived data type: string\n",
+        "returncode": 0,
+        "timestamp": 1770890470.1540208,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_ce35c5be37f042aebb4e9c49",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "The test confirms the bug. The data is not being decompressed because the content-encoding header has an uppercase \"GZIP\" value, and the switch statement is looking for lowercase \"gzip\".\n\nNow let me fix the issue. The fix should convert the content-encoding header value to lowercase before comparing it in the switch statement. Let me edit the http.js file.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_eb852e58e05f4d78ada3f4fe",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sed -n '465,500p' /testbed/lib/adapters/http.js\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "The test confirms the bug. The data is not being decompressed because the content-encoding header has an uppercase \"GZIP\" value, and the switch statement is looking for lowercase \"gzip\".\n\nNow let me fix the issue. The fix should convert the content-encoding header value to lowercase before comparing it in the switch statement. Let me edit the http.js file."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "sed -n '465,500p' /testbed/lib/adapters/http.js",
+            "tool_call_id": "call_eb852e58e05f4d78ada3f4fe"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890470-CVRQoO485aDpO1zZCl12",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890470,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "The test confirms the bug. The data is not being decompressed because the content-encoding header has an uppercase \"GZIP\" value, and the switch statement is looking for lowercase \"gzip\".\n\nNow let me fix the issue. The fix should convert the content-encoding header value to lowercase before comparing it in the switch statement. Let me edit the http.js file.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_eb852e58e05f4d78ada3f4fe",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"sed -n '465,500p' /testbed/lib/adapters/http.js\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "The test confirms the bug. The data is not being decompressed because the content-encoding header has an uppercase \"GZIP\" value, and the switch statement is looking for lowercase \"gzip\".\n\nNow let me fix the issue. The fix should convert the content-encoding header value to lowercase before comparing it in the switch statement. Let me edit the http.js file."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 9002,
+            "completion_tokens": 102,
+            "total_tokens": 9104,
+            "cost": 0.0022628,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 8832,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0022628,
+              "upstream_inference_prompt_cost": 0.0019364,
+              "upstream_inference_completions_cost": 0.0003264
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 91,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0022628,
+        "timestamp": 1770890475.3509173
+      }
+    },
+    {
+      "content": "\n      // if decompress disabled we should not decompress\n      if (config.decompress !== false && res.headers['content-encoding']) {\n        // if no content, but headers still say that it is encoded,\n        // remove the header not confuse downstream operations\n        if (method === 'HEAD' || res.statusCode === 204) {\n          delete res.headers['content-encoding'];\n        }\n\n        switch (res.headers['content-encoding']) {\n        /*eslint default-case:0*/\n        case 'gzip':\n        case 'x-gzip':\n        case 'compress':\n        case 'x-compress':\n          // add the unzipper to the body stream processing pipeline\n          streams.push(zlib.createUnzip(zlibOptions));\n\n          // remove the content-encoding in order to not confuse downstream operations\n          delete res.headers['content-encoding'];\n          break;\n        case 'deflate':\n          streams.push(new ZlibHeaderTransformStream());\n\n          // add the unzipper to the body stream processing pipeline\n          streams.push(zlib.createUnzip(zlibOptions));\n\n          // remove the content-encoding in order to not confuse downstream operations\n          delete res.headers['content-encoding'];\n          break;\n        case 'br':\n          if (isBrotliSupported) {\n            streams.push(zlib.createBrotliDecompress(brotliOptions));\n            delete res.headers['content-encoding'];\n          }\n        }\n[exit code 0]",
+      "extra": {
+        "raw_output": "\n      // if decompress disabled we should not decompress\n      if (config.decompress !== false && res.headers['content-encoding']) {\n        // if no content, but headers still say that it is encoded,\n        // remove the header not confuse downstream operations\n        if (method === 'HEAD' || res.statusCode === 204) {\n          delete res.headers['content-encoding'];\n        }\n\n        switch (res.headers['content-encoding']) {\n        /*eslint default-case:0*/\n        case 'gzip':\n        case 'x-gzip':\n        case 'compress':\n        case 'x-compress':\n          // add the unzipper to the body stream processing pipeline\n          streams.push(zlib.createUnzip(zlibOptions));\n\n          // remove the content-encoding in order to not confuse downstream operations\n          delete res.headers['content-encoding'];\n          break;\n        case 'deflate':\n          streams.push(new ZlibHeaderTransformStream());\n\n          // add the unzipper to the body stream processing pipeline\n          streams.push(zlib.createUnzip(zlibOptions));\n\n          // remove the content-encoding in order to not confuse downstream operations\n          delete res.headers['content-encoding'];\n          break;\n        case 'br':\n          if (isBrotliSupported) {\n            streams.push(zlib.createBrotliDecompress(brotliOptions));\n            delete res.headers['content-encoding'];\n          }\n        }\n",
+        "returncode": 0,
+        "timestamp": 1770890475.4042053,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_eb852e58e05f4d78ada3f4fe",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "I see the issue. The switch statement is comparing the raw content-encoding header value directly. The fix is to convert the content-encoding value to lowercase before the switch statement.\n\nLet me make the change. I'll use sed to replace the switch line.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_03341f970f364e2a8687c78f",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sed -i \\\"s/switch (res.headers\\\\['content-encoding'\\\\]) {/switch (res.headers['content-encoding'].toLowerCase()) {/\\\" /testbed/lib/adapters/http.js\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "I see the issue. The switch statement is comparing the raw content-encoding header value directly. The fix is to convert the content-encoding value to lowercase before the switch statement.\n\nLet me make the change. I'll use sed to replace the switch line."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "sed -i \"s/switch (res.headers\\['content-encoding'\\]) {/switch (res.headers['content-encoding'].toLowerCase()) {/\" /testbed/lib/adapters/http.js",
+            "tool_call_id": "call_03341f970f364e2a8687c78f"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890475-HFOECi0ypTKnSqiJ6Pb8",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890475,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "I see the issue. The switch statement is comparing the raw content-encoding header value directly. The fix is to convert the content-encoding value to lowercase before the switch statement.\n\nLet me make the change. I'll use sed to replace the switch line.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_03341f970f364e2a8687c78f",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"sed -i \\\"s/switch (res.headers\\\\['content-encoding'\\\\]) {/switch (res.headers['content-encoding'].toLowerCase()) {/\\\" /testbed/lib/adapters/http.js\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "I see the issue. The switch statement is comparing the raw content-encoding header value directly. The fix is to convert the content-encoding value to lowercase before the switch statement.\n\nLet me make the change. I'll use sed to replace the switch line."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 9404,
+            "completion_tokens": 102,
+            "total_tokens": 9506,
+            "cost": 0.0074264,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 2880,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0074264,
+              "upstream_inference_prompt_cost": 0.0071,
+              "upstream_inference_completions_cost": 0.0003264
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 66,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0074264,
+        "timestamp": 1770890485.6817849
+      }
+    },
+    {
+      "content": "[exit code 0]",
+      "extra": {
+        "raw_output": "",
+        "returncode": 0,
+        "timestamp": 1770890485.7536805,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_03341f970f364e2a8687c78f",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Let me verify the change was made correctly.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_7a1a7715dabe497480bf5439",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"sed -n '465,500p' /testbed/lib/adapters/http.js\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Let me verify the change was made correctly."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "sed -n '465,500p' /testbed/lib/adapters/http.js",
+            "tool_call_id": "call_7a1a7715dabe497480bf5439"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890485-6MgqPwVkib2UZrPRQXF9",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890485,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Let me verify the change was made correctly.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_7a1a7715dabe497480bf5439",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"sed -n '465,500p' /testbed/lib/adapters/http.js\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Let me verify the change was made correctly."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 9516,
+            "completion_tokens": 37,
+            "total_tokens": 9553,
+            "cost": 0.0021592,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 9344,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0021592,
+              "upstream_inference_prompt_cost": 0.0020408,
+              "upstream_inference_completions_cost": 0.0001184
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 11,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0021592,
+        "timestamp": 1770890497.200934
+      }
+    },
+    {
+      "content": "\n      // if decompress disabled we should not decompress\n      if (config.decompress !== false && res.headers['content-encoding']) {\n        // if no content, but headers still say that it is encoded,\n        // remove the header not confuse downstream operations\n        if (method === 'HEAD' || res.statusCode === 204) {\n          delete res.headers['content-encoding'];\n        }\n\n        switch (res.headers['content-encoding'].toLowerCase()) {\n        /*eslint default-case:0*/\n        case 'gzip':\n        case 'x-gzip':\n        case 'compress':\n        case 'x-compress':\n          // add the unzipper to the body stream processing pipeline\n          streams.push(zlib.createUnzip(zlibOptions));\n\n          // remove the content-encoding in order to not confuse downstream operations\n          delete res.headers['content-encoding'];\n          break;\n        case 'deflate':\n          streams.push(new ZlibHeaderTransformStream());\n\n          // add the unzipper to the body stream processing pipeline\n          streams.push(zlib.createUnzip(zlibOptions));\n\n          // remove the content-encoding in order to not confuse downstream operations\n          delete res.headers['content-encoding'];\n          break;\n        case 'br':\n          if (isBrotliSupported) {\n            streams.push(zlib.createBrotliDecompress(brotliOptions));\n            delete res.headers['content-encoding'];\n          }\n        }\n[exit code 0]",
+      "extra": {
+        "raw_output": "\n      // if decompress disabled we should not decompress\n      if (config.decompress !== false && res.headers['content-encoding']) {\n        // if no content, but headers still say that it is encoded,\n        // remove the header not confuse downstream operations\n        if (method === 'HEAD' || res.statusCode === 204) {\n          delete res.headers['content-encoding'];\n        }\n\n        switch (res.headers['content-encoding'].toLowerCase()) {\n        /*eslint default-case:0*/\n        case 'gzip':\n        case 'x-gzip':\n        case 'compress':\n        case 'x-compress':\n          // add the unzipper to the body stream processing pipeline\n          streams.push(zlib.createUnzip(zlibOptions));\n\n          // remove the content-encoding in order to not confuse downstream operations\n          delete res.headers['content-encoding'];\n          break;\n        case 'deflate':\n          streams.push(new ZlibHeaderTransformStream());\n\n          // add the unzipper to the body stream processing pipeline\n          streams.push(zlib.createUnzip(zlibOptions));\n\n          // remove the content-encoding in order to not confuse downstream operations\n          delete res.headers['content-encoding'];\n          break;\n        case 'br':\n          if (isBrotliSupported) {\n            streams.push(zlib.createBrotliDecompress(brotliOptions));\n            delete res.headers['content-encoding'];\n          }\n        }\n",
+        "returncode": 0,
+        "timestamp": 1770890497.243307,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_7a1a7715dabe497480bf5439",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "The change looks good. Now let me run the test again to verify the fix works.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_c7c516808eee4b4ba03da55b",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd /testbed && node test_fix.mjs\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "The change looks good. Now let me run the test again to verify the fix works."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cd /testbed && node test_fix.mjs",
+            "tool_call_id": "call_c7c516808eee4b4ba03da55b"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890497-DHCAACDI7R5pcpCZLp4i",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890497,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "The change looks good. Now let me run the test again to verify the fix works.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_c7c516808eee4b4ba03da55b",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"cd /testbed && node test_fix.mjs\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "The change looks good. Now let me run the test again to verify the fix works."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 9855,
+            "completion_tokens": 38,
+            "total_tokens": 9893,
+            "cost": 0.0028086,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 8960,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0028086,
+              "upstream_inference_prompt_cost": 0.002687,
+              "upstream_inference_completions_cost": 0.0001216
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 20,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0028086,
+        "timestamp": 1770890502.223243
+      }
+    },
+    {
+      "content": "Test server started on port 3456\nResponse status: 200\nResponse data: Hello, World! This is a test response that should be decompressed.\nContent-Encoding header deleted: true\nSUCCESS: Data was properly decompressed!\n[exit code 0]",
+      "extra": {
+        "raw_output": "Test server started on port 3456\nResponse status: 200\nResponse data: Hello, World! This is a test response that should be decompressed.\nContent-Encoding header deleted: true\nSUCCESS: Data was properly decompressed!\n",
+        "returncode": 0,
+        "timestamp": 1770890502.3649976,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_c7c516808eee4b4ba03da55b",
+      "role": "tool"
+    },
+    {
+      "role": "user",
+      "content": "Tool call error. Every response needs to use the 'bash' tool at least once to execute commands.\n\nCall the bash tool with your command as the argument:\n- Tool: bash\n- Arguments: {\"command\": \"your_command_here\"}\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that).",
+      "extra": {
+        "interrupt_type": "FormatError"
+      }
+    },
+    {
+      "role": "user",
+      "content": "Tool call error. Every response needs to use the 'bash' tool at least once to execute commands.\n\nCall the bash tool with your command as the argument:\n- Tool: bash\n- Arguments: {\"command\": \"your_command_here\"}\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that).",
+      "extra": {
+        "interrupt_type": "FormatError"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "The fix is working. Now let me test edge cases to make sure the fix is robust:\n1. Test with lowercase 'gzip' (original behavior should still work)\n2. Test with mixed case 'GZip'\n3. Test with 'deflate' encoding in various cases\n4. Test with 'br' (brotli) encoding in various cases\n\nLet me create a more comprehensive test.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_c8a2252f3a9348e49684a8c5",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\": \"cat > /testbed/test_all_cases.mjs << 'EOF'\\n// Comprehensive test for content-encoding case sensitivity\\n\\nimport http from 'http';\\nimport zlib from 'zlib';\\nimport axios from './index.js';\\n\\nconst testCases = [\\n  { encoding: 'gzip', contentEncoding: 'gzip' },\\n  { encoding: 'gzip', contentEncoding: 'GZIP' },\\n  { encoding: 'gzip', contentEncoding: 'GZip' },\\n  { encoding: 'gzip', contentEncoding: 'x-gzip' },\\n  { encoding: 'gzip', contentEncoding: 'X-GZIP' },\\n  { encoding: 'deflate', contentEncoding: 'deflate' },\\n  { encoding: 'deflate', contentEncoding: 'DEFLATE' },\\n  { encoding: 'deflate', contentEncoding: 'Deflate' },\\n];\\n\\nlet currentTest = 0;\\nlet passed = 0;\\nlet failed = 0;\\n\\nfunction runTest() {\\n  if (currentTest >= testCases.length) {\\n    console.log(`\\\\nResults: ${passed} passed, ${failed} failed`);\\n    process.exit(failed > 0 ? 1 : 0);\\n    return;\\n  }\\n\\n  const testCase = testCases[currentTest];\\n  const content = 'Hello, World! Test #' + currentTest;\\n  \\n  const server = http.createServer((req, res) => {\\n    let compressed;\\n    if (testCase.encoding === 'gzip') {\\n      compressed = zlib.gzipSync(content);\\n    } else {\\n      compressed = zlib.deflateSync(content);\\n    }\\n    \\n    res.writeHead(200, {\\n      'Content-Type': 'text/plain',\\n      'Content-Encoding': testCase.contentEncoding,\\n      'Content-Length': compressed.length\\n    });\\n    res.end(compressed);\\n  });\\n\\n  server.listen(3456 + currentTest, async () => {\\n    try {\\n      const response = await axios.get(`http://localhost:${3456 + currentTest}`, {\\n        decompress: true\\n      });\\n      \\n      if (typeof response.data === 'string' && response.data.includes(content)) {\\n        console.log(`\u2713 Test ${currentTest}: '${testCase.contentEncoding}' - PASS`);\\n        passed++;\\n      } else {\\n        console.log(`\u2717 Test ${currentTest}: '${testCase.contentEncoding}' - FAIL (data not decompressed)`);\\n        failed++;\\n      }\\n    } catch (err) {\\n      console.log(`\u2717 Test ${currentTest}: '${testCase.contentEncoding}' - ERROR: ${err.message}`);\\n      failed++;\\n    } finally {\\n      server.close();\\n      currentTest++;\\n      setTimeout(runTest, 100);\\n    }\\n  });\\n}\\n\\nconsole.log('Testing content-encoding case sensitivity...\\\\n');\\nrunTest();\\nEOF\\n\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "The fix is working. Now let me test edge cases to make sure the fix is robust:\n1. Test with lowercase 'gzip' (original behavior should still work)\n2. Test with mixed case 'GZip'\n3. Test with 'deflate' encoding in various cases\n4. Test with 'br' (brotli) encoding in various cases\n\nLet me create a more comprehensive test."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cat > /testbed/test_all_cases.mjs << 'EOF'\n// Comprehensive test for content-encoding case sensitivity\n\nimport http from 'http';\nimport zlib from 'zlib';\nimport axios from './index.js';\n\nconst testCases = [\n  { encoding: 'gzip', contentEncoding: 'gzip' },\n  { encoding: 'gzip', contentEncoding: 'GZIP' },\n  { encoding: 'gzip', contentEncoding: 'GZip' },\n  { encoding: 'gzip', contentEncoding: 'x-gzip' },\n  { encoding: 'gzip', contentEncoding: 'X-GZIP' },\n  { encoding: 'deflate', contentEncoding: 'deflate' },\n  { encoding: 'deflate', contentEncoding: 'DEFLATE' },\n  { encoding: 'deflate', contentEncoding: 'Deflate' },\n];\n\nlet currentTest = 0;\nlet passed = 0;\nlet failed = 0;\n\nfunction runTest() {\n  if (currentTest >= testCases.length) {\n    console.log(`\\nResults: ${passed} passed, ${failed} failed`);\n    process.exit(failed > 0 ? 1 : 0);\n    return;\n  }\n\n  const testCase = testCases[currentTest];\n  const content = 'Hello, World! Test #' + currentTest;\n  \n  const server = http.createServer((req, res) => {\n    let compressed;\n    if (testCase.encoding === 'gzip') {\n      compressed = zlib.gzipSync(content);\n    } else {\n      compressed = zlib.deflateSync(content);\n    }\n    \n    res.writeHead(200, {\n      'Content-Type': 'text/plain',\n      'Content-Encoding': testCase.contentEncoding,\n      'Content-Length': compressed.length\n    });\n    res.end(compressed);\n  });\n\n  server.listen(3456 + currentTest, async () => {\n    try {\n      const response = await axios.get(`http://localhost:${3456 + currentTest}`, {\n        decompress: true\n      });\n      \n      if (typeof response.data === 'string' && response.data.includes(content)) {\n        console.log(`\u2713 Test ${currentTest}: '${testCase.contentEncoding}' - PASS`);\n        passed++;\n      } else {\n        console.log(`\u2717 Test ${currentTest}: '${testCase.contentEncoding}' - FAIL (data not decompressed)`);\n        failed++;\n      }\n    } catch (err) {\n      console.log(`\u2717 Test ${currentTest}: '${testCase.contentEncoding}' - ERROR: ${err.message}`);\n      failed++;\n    } finally {\n      server.close();\n      currentTest++;\n      setTimeout(runTest, 100);\n    }\n  });\n}\n\nconsole.log('Testing content-encoding case sensitivity...\\n');\nrunTest();\nEOF\n",
+            "tool_call_id": "call_c8a2252f3a9348e49684a8c5"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890554-JI4laWFLGwx5ZxQDTwG3",
+          "provider": "Phala",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890575,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "The fix is working. Now let me test edge cases to make sure the fix is robust:\n1. Test with lowercase 'gzip' (original behavior should still work)\n2. Test with mixed case 'GZip'\n3. Test with 'deflate' encoding in various cases\n4. Test with 'br' (brotli) encoding in various cases\n\nLet me create a more comprehensive test.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_c8a2252f3a9348e49684a8c5",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\": \"cat > /testbed/test_all_cases.mjs << 'EOF'\\n// Comprehensive test for content-encoding case sensitivity\\n\\nimport http from 'http';\\nimport zlib from 'zlib';\\nimport axios from './index.js';\\n\\nconst testCases = [\\n  { encoding: 'gzip', contentEncoding: 'gzip' },\\n  { encoding: 'gzip', contentEncoding: 'GZIP' },\\n  { encoding: 'gzip', contentEncoding: 'GZip' },\\n  { encoding: 'gzip', contentEncoding: 'x-gzip' },\\n  { encoding: 'gzip', contentEncoding: 'X-GZIP' },\\n  { encoding: 'deflate', contentEncoding: 'deflate' },\\n  { encoding: 'deflate', contentEncoding: 'DEFLATE' },\\n  { encoding: 'deflate', contentEncoding: 'Deflate' },\\n];\\n\\nlet currentTest = 0;\\nlet passed = 0;\\nlet failed = 0;\\n\\nfunction runTest() {\\n  if (currentTest >= testCases.length) {\\n    console.log(`\\\\nResults: ${passed} passed, ${failed} failed`);\\n    process.exit(failed > 0 ? 1 : 0);\\n    return;\\n  }\\n\\n  const testCase = testCases[currentTest];\\n  const content = 'Hello, World! Test #' + currentTest;\\n  \\n  const server = http.createServer((req, res) => {\\n    let compressed;\\n    if (testCase.encoding === 'gzip') {\\n      compressed = zlib.gzipSync(content);\\n    } else {\\n      compressed = zlib.deflateSync(content);\\n    }\\n    \\n    res.writeHead(200, {\\n      'Content-Type': 'text/plain',\\n      'Content-Encoding': testCase.contentEncoding,\\n      'Content-Length': compressed.length\\n    });\\n    res.end(compressed);\\n  });\\n\\n  server.listen(3456 + currentTest, async () => {\\n    try {\\n      const response = await axios.get(`http://localhost:${3456 + currentTest}`, {\\n        decompress: true\\n      });\\n      \\n      if (typeof response.data === 'string' && response.data.includes(content)) {\\n        console.log(`\u2713 Test ${currentTest}: '${testCase.contentEncoding}' - PASS`);\\n        passed++;\\n      } else {\\n        console.log(`\u2717 Test ${currentTest}: '${testCase.contentEncoding}' - FAIL (data not decompressed)`);\\n        failed++;\\n      }\\n    } catch (err) {\\n      console.log(`\u2717 Test ${currentTest}: '${testCase.contentEncoding}' - ERROR: ${err.message}`);\\n      failed++;\\n    } finally {\\n      server.close();\\n      currentTest++;\\n      setTimeout(runTest, 100);\\n    }\\n  });\\n}\\n\\nconsole.log('Testing content-encoding case sensitivity...\\\\n');\\nrunTest();\\nEOF\\n\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "The fix is working. Now let me test edge cases to make sure the fix is robust:\n1. Test with lowercase 'gzip' (original behavior should still work)\n2. Test with mixed case 'GZip'\n3. Test with 'deflate' encoding in various cases\n4. Test with 'br' (brotli) encoding in various cases\n\nLet me create a more comprehensive test."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 9914,
+            "completion_tokens": 655,
+            "total_tokens": 10569,
+            "cost": 0.0141893,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0141893,
+              "upstream_inference_prompt_cost": 0.0118968,
+              "upstream_inference_completions_cost": 0.0022925
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 85,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0141893,
+        "timestamp": 1770890619.8765028
+      }
+    },
+    {
+      "content": "[exit code 0]",
+      "extra": {
+        "raw_output": "",
+        "returncode": 0,
+        "timestamp": 1770890620.0282946,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_c8a2252f3a9348e49684a8c5",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "Good, now let me run this test to make sure all cases pass.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_1914178c3b2040699cd03447",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd /testbed && node test_all_cases.mjs\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "Good, now let me run this test to make sure all cases pass."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cd /testbed && node test_all_cases.mjs",
+            "tool_call_id": "call_1914178c3b2040699cd03447"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890620-AxYbT8wPnniPT100RvWp",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890620,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "Good, now let me run this test to make sure all cases pass.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_1914178c3b2040699cd03447",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"cd /testbed && node test_all_cases.mjs\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "Good, now let me run this test to make sure all cases pass."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10579,
+            "completion_tokens": 36,
+            "total_tokens": 10615,
+            "cost": 0.0028094,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 9856,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0028094,
+              "upstream_inference_prompt_cost": 0.0026942,
+              "upstream_inference_completions_cost": 0.0001152
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 15,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0028094,
+        "timestamp": 1770890625.179508
+      }
+    },
+    {
+      "content": "Testing content-encoding case sensitivity...\n\n\u2713 Test 0: 'gzip' - PASS\n\u2713 Test 1: 'GZIP' - PASS\n\u2713 Test 2: 'GZip' - PASS\n\u2713 Test 3: 'x-gzip' - PASS\n\u2713 Test 4: 'X-GZIP' - PASS\n\u2713 Test 5: 'deflate' - PASS\n\u2713 Test 6: 'DEFLATE' - PASS\n\u2713 Test 7: 'Deflate' - PASS\n\nResults: 8 passed, 0 failed\n[exit code 0]",
+      "extra": {
+        "raw_output": "Testing content-encoding case sensitivity...\n\n\u2713 Test 0: 'gzip' - PASS\n\u2713 Test 1: 'GZIP' - PASS\n\u2713 Test 2: 'GZip' - PASS\n\u2713 Test 3: 'x-gzip' - PASS\n\u2713 Test 4: 'X-GZIP' - PASS\n\u2713 Test 5: 'deflate' - PASS\n\u2713 Test 6: 'DEFLATE' - PASS\n\u2713 Test 7: 'Deflate' - PASS\n\nResults: 8 passed, 0 failed\n",
+        "returncode": 0,
+        "timestamp": 1770890626.169151,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_1914178c3b2040699cd03447",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "All test cases pass. Now let me create the patch and submit. Let me first verify my change is correct and then create the patch.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_01f7a3decc514d1a9adeca80",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd /testbed && git diff lib/adapters/http.js\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "All test cases pass. Now let me create the patch and submit. Let me first verify my change is correct and then create the patch."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cd /testbed && git diff lib/adapters/http.js",
+            "tool_call_id": "call_01f7a3decc514d1a9adeca80"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890626-6TdUi0Bc4vfgzzsAdNPZ",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890626,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "All test cases pass. Now let me create the patch and submit. Let me first verify my change is correct and then create the patch.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_01f7a3decc514d1a9adeca80",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"cd /testbed && git diff lib/adapters/http.js\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "All test cases pass. Now let me create the patch and submit. Let me first verify my change is correct and then create the patch."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10748,
+            "completion_tokens": 50,
+            "total_tokens": 10798,
+            "cost": 0.00246,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 10560,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.00246,
+              "upstream_inference_prompt_cost": 0.0023,
+              "upstream_inference_completions_cost": 0.00016
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 32,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.00246,
+        "timestamp": 1770890633.354596
+      }
+    },
+    {
+      "content": "diff --git a/lib/adapters/http.js b/lib/adapters/http.js\nindex 888b78d..8f5bee7 100755\n--- a/lib/adapters/http.js\n+++ b/lib/adapters/http.js\n@@ -471,7 +471,7 @@ export default isHttpAdapterSupported && function httpAdapter(config) {\n           delete res.headers['content-encoding'];\n         }\n \n-        switch (res.headers['content-encoding']) {\n+        switch (res.headers['content-encoding'].toLowerCase()) {\n         /*eslint default-case:0*/\n         case 'gzip':\n         case 'x-gzip':\n[exit code 0]",
+      "extra": {
+        "raw_output": "diff --git a/lib/adapters/http.js b/lib/adapters/http.js\nindex 888b78d..8f5bee7 100755\n--- a/lib/adapters/http.js\n+++ b/lib/adapters/http.js\n@@ -471,7 +471,7 @@ export default isHttpAdapterSupported && function httpAdapter(config) {\n           delete res.headers['content-encoding'];\n         }\n \n-        switch (res.headers['content-encoding']) {\n+        switch (res.headers['content-encoding'].toLowerCase()) {\n         /*eslint default-case:0*/\n         case 'gzip':\n         case 'x-gzip':\n",
+        "returncode": 0,
+        "timestamp": 1770890633.7306278,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_01f7a3decc514d1a9adeca80",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "The fix is exactly what we need - a single line change that calls `.toLowerCase()` on the content-encoding header value before the switch statement. This makes the decompression logic case-insensitive for the content-encoding header.\n\nNow let me create the patch file and submit.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_238db1bb7c8e464a87de6173",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cd /testbed && git diff lib/adapters/http.js > patch.txt\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "The fix is exactly what we need - a single line change that calls `.toLowerCase()` on the content-encoding header value before the switch statement. This makes the decompression logic case-insensitive for the content-encoding header.\n\nNow let me create the patch file and submit."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cd /testbed && git diff lib/adapters/http.js > patch.txt",
+            "tool_call_id": "call_238db1bb7c8e464a87de6173"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890633-s9CDIwqdv3V1TxFFAhWD",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890633,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "The fix is exactly what we need - a single line change that calls `.toLowerCase()` on the content-encoding header value before the switch statement. This makes the decompression logic case-insensitive for the content-encoding header.\n\nNow let me create the patch file and submit.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_238db1bb7c8e464a87de6173",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"cd /testbed && git diff lib/adapters/http.js > patch.txt\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "The fix is exactly what we need - a single line change that calls `.toLowerCase()` on the content-encoding header value before the switch statement. This makes the decompression logic case-insensitive for the content-encoding header.\n\nNow let me create the patch file and submit."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10940,
+            "completion_tokens": 80,
+            "total_tokens": 11020,
+            "cost": 0.0026456,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 10688,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0026456,
+              "upstream_inference_prompt_cost": 0.0023896,
+              "upstream_inference_completions_cost": 0.000256
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 72,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0026456,
+        "timestamp": 1770890643.7107668
+      }
+    },
+    {
+      "content": "[exit code 0]",
+      "extra": {
+        "raw_output": "",
+        "returncode": 0,
+        "timestamp": 1770890643.765915,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_238db1bb7c8e464a87de6173",
+      "role": "tool"
+    },
+    {
+      "role": "user",
+      "content": "Tool call error. Every response needs to use the 'bash' tool at least once to execute commands.\n\nCall the bash tool with your command as the argument:\n- Tool: bash\n- Arguments: {\"command\": \"your_command_here\"}\n\nIf you have completed your assignment, please consult the first message about how to\nsubmit your solution (you will not be able to continue working on this task after that).",
+      "extra": {
+        "interrupt_type": "FormatError"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "I need to verify the patch and then submit it.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_0866233555db4c8d95ec02e4",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\":\"cat /testbed/patch.txt\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "I need to verify the patch and then submit it."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "cat /testbed/patch.txt",
+            "tool_call_id": "call_0866233555db4c8d95ec02e4"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890676-iYC72NmybsrNGGvyHFll",
+          "provider": "Z.AI",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890676,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "I need to verify the patch and then submit it.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_0866233555db4c8d95ec02e4",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"cat /testbed/patch.txt\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "I need to verify the patch and then submit it."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10929,
+            "completion_tokens": 28,
+            "total_tokens": 10957,
+            "cost": 0.0087146,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 2880,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.0087146,
+              "upstream_inference_prompt_cost": 0.008625,
+              "upstream_inference_completions_cost": 8.96e-05
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 12,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.0087146,
+        "timestamp": 1770890682.363353
+      }
+    },
+    {
+      "content": "diff --git a/lib/adapters/http.js b/lib/adapters/http.js\nindex 888b78d..8f5bee7 100755\n--- a/lib/adapters/http.js\n+++ b/lib/adapters/http.js\n@@ -471,7 +471,7 @@ export default isHttpAdapterSupported && function httpAdapter(config) {\n           delete res.headers['content-encoding'];\n         }\n \n-        switch (res.headers['content-encoding']) {\n+        switch (res.headers['content-encoding'].toLowerCase()) {\n         /*eslint default-case:0*/\n         case 'gzip':\n         case 'x-gzip':\n[exit code 0]",
+      "extra": {
+        "raw_output": "diff --git a/lib/adapters/http.js b/lib/adapters/http.js\nindex 888b78d..8f5bee7 100755\n--- a/lib/adapters/http.js\n+++ b/lib/adapters/http.js\n@@ -471,7 +471,7 @@ export default isHttpAdapterSupported && function httpAdapter(config) {\n           delete res.headers['content-encoding'];\n         }\n \n-        switch (res.headers['content-encoding']) {\n+        switch (res.headers['content-encoding'].toLowerCase()) {\n         /*eslint default-case:0*/\n         case 'gzip':\n         case 'x-gzip':\n",
+        "returncode": 0,
+        "timestamp": 1770890682.8129098,
+        "exception_info": ""
+      },
+      "tool_call_id": "call_0866233555db4c8d95ec02e4",
+      "role": "tool"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "refusal": null,
+      "reasoning": "The patch looks correct. It contains only the change to the source file I modified. Now I need to submit it using the exact command specified.",
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call_cddca81416dc49f196e06df9",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\": \"echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat /testbed/patch.txt\"}"
+          }
+        }
+      ],
+      "reasoning_details": [
+        {
+          "format": "unknown",
+          "index": 0,
+          "type": "reasoning.text",
+          "text": "The patch looks correct. It contains only the change to the source file I modified. Now I need to submit it using the exact command specified."
+        }
+      ],
+      "extra": {
+        "actions": [
+          {
+            "command": "echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat /testbed/patch.txt",
+            "tool_call_id": "call_cddca81416dc49f196e06df9"
+          }
+        ],
+        "response": {
+          "id": "gen-1770890682-u9UhbCWL3Ov4mkPlMrR8",
+          "provider": "Parasail",
+          "model": "z-ai/glm-5",
+          "object": "chat.completion",
+          "created": 1770890704,
+          "choices": [
+            {
+              "logprobs": null,
+              "finish_reason": "tool_calls",
+              "native_finish_reason": "tool_calls",
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "",
+                "refusal": null,
+                "reasoning": "The patch looks correct. It contains only the change to the source file I modified. Now I need to submit it using the exact command specified.",
+                "tool_calls": [
+                  {
+                    "type": "function",
+                    "index": 0,
+                    "id": "call_cddca81416dc49f196e06df9",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\": \"echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat /testbed/patch.txt\"}"
+                    }
+                  }
+                ],
+                "reasoning_details": [
+                  {
+                    "format": "unknown",
+                    "index": 0,
+                    "type": "reasoning.text",
+                    "text": "The patch looks correct. It contains only the change to the source file I modified. Now I need to submit it using the exact command specified."
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 11099,
+            "completion_tokens": 55,
+            "total_tokens": 11154,
+            "cost": 0.011275,
+            "is_byok": false,
+            "prompt_tokens_details": {
+              "cached_tokens": 128,
+              "audio_tokens": 0
+            },
+            "cost_details": {
+              "upstream_inference_cost": 0.011275,
+              "upstream_inference_prompt_cost": 0.011099,
+              "upstream_inference_completions_cost": 0.000176
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 36,
+              "audio_tokens": 0
+            }
+          }
+        },
+        "cost": 0.011275,
+        "timestamp": 1770890720.4551334
+      }
+    },
+    {
+      "role": "exit",
+      "content": "diff --git a/lib/adapters/http.js b/lib/adapters/http.js\nindex 888b78d..8f5bee7 100755\n--- a/lib/adapters/http.js\n+++ b/lib/adapters/http.js\n@@ -471,7 +471,7 @@ export default isHttpAdapterSupported && function httpAdapter(config) {\n           delete res.headers['content-encoding'];\n         }\n \n-        switch (res.headers['content-encoding']) {\n+        switch (res.headers['content-encoding'].toLowerCase()) {\n         /*eslint default-case:0*/\n         case 'gzip':\n         case 'x-gzip':\n",
+      "extra": {
+        "exit_status": "Submitted",
+        "submission": "diff --git a/lib/adapters/http.js b/lib/adapters/http.js\nindex 888b78d..8f5bee7 100755\n--- a/lib/adapters/http.js\n+++ b/lib/adapters/http.js\n@@ -471,7 +471,7 @@ export default isHttpAdapterSupported && function httpAdapter(config) {\n           delete res.headers['content-encoding'];\n         }\n \n-        switch (res.headers['content-encoding']) {\n+        switch (res.headers['content-encoding'].toLowerCase()) {\n         /*eslint default-case:0*/\n         case 'gzip':\n         case 'x-gzip':\n"
+      }
+    }
+  ],
+  "trajectory_format": "mini-swe-agent-1.1",
+  "instance_id": "axios__axios-5892"
+}

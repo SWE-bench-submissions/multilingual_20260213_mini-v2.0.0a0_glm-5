@@ -1,0 +1,81 @@
+diff --git a/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java b/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java
+index 0679ac39e4..49f834fbda 100644
+--- a/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java
++++ b/server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java
+@@ -45,6 +45,7 @@ import java.net.MalformedURLException;
+ import java.net.URL;
+ import java.nio.charset.StandardCharsets;
+ import java.util.Iterator;
++import java.util.Set;
+ import java.util.concurrent.ExecutionException;
+ import java.util.concurrent.TimeUnit;
+ import java.util.concurrent.atomic.AtomicReference;
+@@ -132,6 +133,25 @@ public class DruidLeaderClient
+    */
+   public <T, H extends FullResponseHolder<T>> H go(Request request, HttpResponseHandler<H, H> responseHandler)
+       throws IOException, InterruptedException
++  {
++    return go(request, responseHandler, null);
++  }
++
++  /**
++   * Executes a Request object aimed at the leader. Throws IOException if the leader cannot be located.
++   *
++   * @param request                 The request to execute
++   * @param responseHandler         The response handler
++   * @param okHttpResponseStatuses  Set of HttpResponseStatus that are considered acceptable and should be returned
++   *                                to the caller without retry. If null, all responses will be returned to the caller
++   *                                (backward compatible behavior). If non-null, any response status not in this set
++   *                                will cause the cache to be cleared and a retry attempted (similar to IOException handling).
++   */
++  public <T, H extends FullResponseHolder<T>> H go(
++      Request request,
++      HttpResponseHandler<H, H> responseHandler,
++      @Nullable Set<HttpResponseStatus> okHttpResponseStatuses
++  ) throws IOException, InterruptedException
+   {
+     Preconditions.checkState(lifecycleLock.awaitStarted(1, TimeUnit.MILLISECONDS));
+     for (int counter = 0; counter < MAX_RETRIES; counter++) {
+@@ -213,6 +233,42 @@ public class DruidLeaderClient
+         ));
+ 
+         request = withUrl(request, redirectUrl);
++      } else if (okHttpResponseStatuses != null && !okHttpResponseStatuses.contains(fullResponseHolder.getStatus())) {
++        // Response status is not in the acceptable set, so clear cache and retry
++        log.warn(
++            "Request[%s] failed with status[%s].",
++            request.getUrl(),
++            fullResponseHolder.getStatus()
++        );
++
++        try {
++          if (request.getUrl().getQuery() == null) {
++            request = withUrl(
++                request,
++                new URL(StringUtils.format("%s%s", getCurrentKnownLeader(false), request.getUrl().getPath()))
++            );
++          } else {
++            request = withUrl(
++                request,
++                new URL(StringUtils.format(
++                    "%s%s?%s",
++                    getCurrentKnownLeader(false),
++                    request.getUrl().getPath(),
++                    request.getUrl().getQuery()
++                ))
++            );
++          }
++          continue;
++        }
++        catch (MalformedURLException e) {
++          // Not an IOException; this is our own fault.
++          throw new ISE(
++              e,
++              "failed to build url with path[%s] and query string [%s].",
++              request.getUrl().getPath(),
++              request.getUrl().getQuery()
++          );
++        }
+       } else {
+         return fullResponseHolder;
+       }
